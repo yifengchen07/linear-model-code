@@ -1,0 +1,41 @@
+{
+ "mode": "sft",
+ "split_dir": "/root/Chinese-hateful-meme-detection/dataset",
+ "image_root": "/root/autodl-tmp/dataset/meme",
+ "model_dir": "/root/autodl-tmp/models/Qwen2.5-VL-7B-Instruct",
+ "out_dir": "/root/autodl-tmp/experiment_results/qwen_rerun/seed42",
+ "name": "qwen25vl7b_sft_lora",
+ "seeds": [
+  42
+ ],
+ "epochs": 4,
+ "batch_size": 16,
+ "micro_bs": 4,
+ "quant": "none",
+ "lora_lr": 0.0001,
+ "head_lr": 0.0001,
+ "input_dropout": 0.1,
+ "hidden_dropout": 0.2,
+ "lora_r": 16,
+ "lora_alpha": 32,
+ "lora_dropout": 0.1,
+ "weight_decay": 0.0,
+ "warmup_ratio": 0.05,
+ "max_grad_norm": 1.0,
+ "head_hidden": 512,
+ "max_pixels": 200704,
+ "min_pixels": 50176,
+ "max_text_chars": 160,
+ "kid_path": "kid_desc.jsonl",
+ "extra": "none",
+ "class_weight": false,
+ "workers": 4,
+ "grad_ckpt": true,
+ "keep_best_state": true,
+ "debug_n": 0,
+ "expect_sizes": [
+  8160,
+  1440,
+  2400
+ ]
+}

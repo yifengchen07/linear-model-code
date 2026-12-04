@@ -1,0 +1,16 @@
+condition,operation,family,alpha,auc_HT
+baseline,none,baseline,0.0,0.7019980506822613
+L24_mean_difference_add_minus1p0,add,mean_difference,-1.0,0.7012670565302144
+L24_mean_difference_add_minus0p5,add,mean_difference,-0.5,0.702485380116959
+L24_mean_difference_add_minus0p25,add,mean_difference,-0.25,0.7007797270955166
+L24_mean_difference_add_0p25,add,mean_difference,0.25,0.702729044834308
+L24_mean_difference_add_0p5,add,mean_difference,0.5,0.7037037037037037
+L24_mean_difference_add_1p0,add,mean_difference,1.0,0.7019980506822612
+L24_mean_difference_erase,erase,mean_difference,0.0,0.6271929824561403
+L24_probe_gradient_add_minus1p0,add,probe_gradient,-1.0,0.7044346978557504
+L24_probe_gradient_add_minus0p5,add,probe_gradient,-0.5,0.7012670565302145
+L24_probe_gradient_add_minus0p25,add,probe_gradient,-0.25,0.7017543859649122
+L24_probe_gradient_add_0p25,add,probe_gradient,0.25,0.7051656920077973
+L24_probe_gradient_add_0p5,add,probe_gradient,0.5,0.7049220272904484
+L24_probe_gradient_add_1p0,add,probe_gradient,1.0,0.7032163742690059
+L24_probe_gradient_erase,erase,probe_gradient,0.0,0.6976120857699805

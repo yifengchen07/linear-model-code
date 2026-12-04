@@ -1,0 +1,24 @@
+09:15:28 01_证据重算与数字核验.ipynb 单元1: from pathlib import Path
+09:15:28 01_证据重算与数字核验.ipynb 单元3: all_cases = {layer: read_cases(folder) for layer, folder in EXPERIMENT
+09:15:28 01_证据重算与数字核验.ipynb 单元5: partitions = pd.read_csv(EXPERIMENTS[24] / "partitions.csv")
+09:15:28 01_证据重算与数字核验.ipynb 单元6: validation = read_cases(EXPERIMENTS[24], "validation")
+09:15:28 01_证据重算与数字核验.ipynb 单元8: thresholds = load_json(EXPERIMENTS[24] / "thresholds_from_validation.j
+09:15:28 01_证据重算与数字核验.ipynb 单元9: confusion_rows = []
+09:15:28 01_证据重算与数字核验.ipynb 单元11: draws24 = bootstrap_draws(cases, repeats=REPEATS, seed=SEED)
+09:15:28 01_证据重算与数字核验.ipynb 单元13: pair_rows, transitions = [], {}
+09:15:28 01_证据重算与数字核验.ipynb 单元15: geometry_parts, probe_rows, restore_rows = [], [], []
+09:15:29 01_证据重算与数字核验.ipynb 单元17: q24 = geometry[geometry.layer.eq(24)].set_index("sample_id").loc[basel
+09:15:29 01_证据重算与数字核验.ipynb 单元19: coordinate_rows = []
+09:15:29 01_证据重算与数字核验.ipynb 单元21: response_rows = []
+09:15:29 01_证据重算与数字核验.ipynb 单元23: error_masks = {
+09:15:29 01_证据重算与数字核验.ipynb 单元25: score_rows = []
+09:15:29 01_证据重算与数字核验.ipynb 单元27: target = directions[24]
+09:15:29 01_证据重算与数字核验.ipynb 单元29: examples = []
+09:15:29 01_证据重算与数字核验.ipynb 单元31: cross_checks = pd.concat(checks, ignore_index=True)
+09:15:29 01_证据重算与数字核验.ipynb 单元33: report = {
+完成：01_证据重算与数字核验.ipynb
+09:15:30 02_逐图绘制.ipynb 单元1: import shutil
+09:15:31 02_逐图绘制.ipynb 单元3: names = ["selected_add", "selected_erase", "alternative_mean_differenc
+09:15:31 02_逐图绘制.ipynb 单元5: fig2, ax2 = plt.subplots(figsize=(8, 4.3), constrained_layout=True)
+09:15:31 02_逐图绘制.ipynb 单元7: plot_data = errors[errors.condition.eq("selected_add")].set_index("gro
+完成：02_逐图绘制.ipynb

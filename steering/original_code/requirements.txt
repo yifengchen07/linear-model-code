@@ -1,0 +1,15 @@
+# 先在租用的服务器安装/确认可用的 CUDA PyTorch；参考 README 的 2.8.0 环境。
+transformers==4.55.2
+peft==0.17.1
+accelerate==1.10.0
+numpy>=1.26,<3
+pandas>=2.2,<3
+scikit-learn==1.7.0
+scipy>=1.13,<2
+matplotlib>=3.9,<4
+pillow>=10,<13
+tqdm>=4.66,<5
+joblib>=1.4,<2
+jupyterlab>=4,<5
+nbformat>=5.10,<6
+ipykernel>=6,<8

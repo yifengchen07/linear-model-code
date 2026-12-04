@@ -1,0 +1,13 @@
+{
+  "document": "/Users/chan/Desktop/大学科研/线性模型的本基子课题/第二批/线性操控_正式汇报逻辑与证据.md",
+  "bootstrap_repeats": 10000,
+  "bootstrap_seed": 20261201,
+  "probe_comparison_seed": 20261202,
+  "numerical_claims_checked": 161,
+  "all_document_claims_passed": true,
+  "all_saved_result_checks_passed": true,
+  "geometry_source": "原始历史npy与保存的方向joblib",
+  "model_forward_rerun": false,
+  "probe_refitted": false,
+  "document_sha256": "80cfebe231aad7c835c3bc2c99ebb33140d85868e35f52fd98f0ca273e883b6a"
+}

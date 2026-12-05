@@ -1,0 +1,655 @@
+% !TeX program = lualatex
+\documentclass[aspectratio=169]{beamer}
+\usepackage{midcenturymodern}
+\mcmTheme{Kraft}
+\usepackage{amsmath,amssymb,booktabs,array}
+\usepackage[
+  backend=biber,
+  style=authoryear,
+  sorting=nyt,
+  doi=false,
+  url=false,
+  isbn=false,
+  eprint=false,
+  date=year,
+  maxcitenames=1,
+  mincitenames=1,
+]{biblatex}
+\AtEveryBibitem{%
+  \clearfield{note}%
+  \clearfield{addendum}%
+  \clearlist{language}%
+  \clearfield{urldate}%
+  \clearfield{langid}%
+  \clearfield{annotation}%
+  \clearfield{howpublished}%
+}
+\addbibresource{references.bib}
+\newcommand{\upcite}[1]{\textsuperscript{\cite{#1}}}
+
+\newcommand{\footerNote}[2][]{%
+  \begin{tikzpicture}[remember picture,overlay]
+    \node[
+      anchor=south west,
+      xshift=0.4cm,
+      yshift=0.2cm,
+      font=\tiny,
+      text=gray
+    ] at (current page.south west)
+    {\if\relax\detokenize{#1}\relax
+     \else #1.\enspace\fi #2};
+  \end{tikzpicture}%
+}
+
+\AtEveryCite{\color{mcmPrimary}}
+\graphicspath{{plots/notebook_figures/}{figures/}}
+\pdfstringdefDisableCommands{\def\translate#1{#1}}
+\hypersetup{pdftitle={大模型中的线性结构},pdfauthor={线性模型课程研究小组}}
+
+\title[大模型中的线性结构]{大模型中的线性结构}
+\subtitle{从线性可读到表示操控}
+\author[线性模型课程研究小组]{线性模型课程研究小组}
+\institute{北京师范大学统计学院}
+\date{2026年12月}
+\titlegraphic{\includegraphics[height=1.3cm]{logos/bnu-logo.pdf}}
+
+% 原样使用旧汇报的主题与字体，仅在这里定义本报告的三种内容格式。
+\newcommand{\src}[1]{\par\par\medskip{\fontsize{6.5}{8}\selectfont\color{mcmBlack!65}\raggedright #1\par}}
+\newcommand{\point}[1]{\par\par\medskip{\color{mcmPrimaryDark}#1\par}}
+\newcommand{\gapfigure}[3]{%
+  \begingroup
+  \setlength{\fboxsep}{8pt}\setlength{\fboxrule}{0.4pt}
+  \fcolorbox{mcmBlack!25}{mcmBg}{%
+    \begin{minipage}[c][#2][c]{\dimexpr\linewidth-2\fboxsep-2\fboxrule\relax}
+      \centering{\small\color{mcmPrimaryDark}#1\par}
+      \par\medskip{\scriptsize\color{mcmBlack!65}#3\par}
+    \end{minipage}}
+  \endgroup}
+\setlength{\tabcolsep}{7pt}
+\renewcommand{\arraystretch}{1.25}
+\setbeameroption{hide notes}
+
+\begin{document}
+
+\begin{frame}
+  \titlepage
+  \note{研究对象是冻结的多模态大模型。我们先检查表示能否支持更好的线性读取，再修改表示并观察原模型响应。所有数据图都来自已经核验的实验记录。}
+\end{frame}
+
+\begin{frame}{研究如何展开}
+  \begin{enumerate}
+    \item 从模型的两类错误出发，确定怎样衡量表示中的信号
+    \item 检查外部线性探针能否获得更好的 H/T 排序
+    \item 固定方向与强度，检验加法和擦除对原输出的影响
+    \item 用样本响应与配对计分解释两种操作的结果
+  \end{enumerate}
+  \par\bigskip
+  \point{贯穿的问题：读得出的方向，怎样与原模型的判断相联系？}
+\end{frame}
+
+\section{研究问题与指标选择}
+
+% 正文 01
+\begin{frame}[t]{模型为什么容易漏判 H、误判 T？}
+  \framesubtitle{任务：输入中文表情包的图片与文字，判断有害或无害}
+  \small
+  数据为 ToxiCN\_MM，研究对象为 LoRA 微调后的 Qwen2.5-VL-7B。
+  \par\medskip
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.53\textwidth}
+      \begin{block}{真实标签与词面触发交叉分组}
+        \centering\small
+        \begin{tabular}{@{}lll@{}}
+          \toprule
+          & 词面触发 & 词面不触发\\
+          \midrule
+          有害 & e：显式有害 & H：隐晦有害\\
+          良性 & T：触发良性 & n：普通良性\\
+          \bottomrule
+        \end{tabular}
+      \end{block}
+      \par\medskip
+      H 的词面线索不明显，T 的词面线索容易触发有害判断。
+      \point{H 漏判率 34.8\%，T 误判率 41.1\%。}
+    \end{column}
+    \begin{column}{0.42\textwidth}
+      \gapfigure{待补：两条真实错误样例}{3.6cm}{一条漏判 H、一条误判 T\\
+        放原图、样本 ID、真实标签与原输出评分\\[3pt]
+        须与逐样本实验记录对应}
+    \end{column}
+  \end{columns}
+  \src{词面触发由文字基线定义。错误率来自第二批固定模型的 test 结果；这里研究词面线索与标签冲突的 H/T。模型资料见\cite{qwenmodel}。}
+  \note{先解释任务与分组。H与T不是简单按真实标签分组，而是真实标签与词面基线交叉得到的困难样本。单看最终输出不能确定错误发生在哪一环节。}
+\end{frame}
+
+% 正文 02
+\begin{frame}[t]{表示不足，还是读出不足？}
+  \small
+  最终预测不好，可能因为表示缺少区分依据，也可能因为当前读出未充分利用已有依据。
+  \begin{block}{用线性探针检查表示}
+    冻结大模型，在某层隐状态 $h$ 上训练新的线性评分器
+    \[
+      s(h)=w^\top h+b.
+    \]
+    检查标签信息能否被外部读取。
+  \end{block}
+  \par\medskip
+  \centering
+  \begin{tabular}{@{}lp{8.7cm}@{}}
+    \toprule
+    观察指标 & 衡量什么\\
+    \midrule
+    Fisher 距离 $J$ & 两组均值相对于组内波动的分离\\
+    线性评分 AUROC & 沿某个方向把 H 排在 T 前面的能力\\
+    \bottomrule
+  \end{tabular}
+  \par\raggedright
+  \point{先明确两种指标的关系，再选择主要证据。}
+  \src{$J$ 是分组统计量。这里的探针实验包括训练线性评分器，以及评价其在留出样本上的表现。探针解释与对照见\cite{hewitt2019}。}
+\end{frame}
+
+% 正文 03
+\begin{frame}[t]{高斯模型连接两种指标，有限样本带来偏差}
+  \small
+  两组均为高斯且共享协方差时，
+  \[
+    J=(\mu_H-\mu_T)^\top\Sigma^{-1}(\mu_H-\mu_T),
+    \qquad
+    A^*=\Phi\!\left(\sqrt{J/2}\right).
+  \]
+  $A^*$ 是所有线性方向中的最优 AUROC。这里的关系针对总体。
+  \par\medskip
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.60\textwidth}
+      \begin{block}{样本距离会被估计误差抬高}
+        \[
+          \mathbb E\widehat J
+          =\frac{\nu}{\nu-d-1}
+           \left(J+\frac{d}{n_{\mathrm{eff}}}\right).
+        \]
+        样本均值含有噪声，估计协方差再求逆又会放大误差。
+      \end{block}
+      \point{即使 $J=0$，样本距离也可能很大。}
+    \end{column}
+    \begin{column}{0.35\textwidth}
+      \gapfigure{待补：零信号下的距离分布}{2.6cm}{读取 C0 的逐轮实验记录\\
+        按维数比较实测 $\widehat J$\\
+        当前不绘制理论合成曲线}
+    \end{column}
+  \end{columns}
+  \src{原始维数为3584，dev H/T共308条。$\nu=n_H+n_T-2$，$n_{\mathrm{eff}}^{-1}=n_H^{-1}+n_T^{-1}$；上式要求 $d<\nu-1$。推导见\cite{internal2}。}
+\end{frame}
+
+% 正文 04
+\begin{frame}[t]{真实隐状态偏离高斯参考}
+  \begin{columns}[c,onlytextwidth]
+    \begin{column}{0.64\textwidth}
+      \centering
+      \includegraphics[width=\linewidth,height=0.73\textheight,keepaspectratio]{01_qq.pdf}
+    \end{column}
+    \begin{column}{0.31\textwidth}
+      \small
+      \textbf{代表性诊断}\\[5pt]
+      未微调 U，第16层\\
+      T 组，128维
+      \par\bigskip
+      距离平方的99\%分位数约为匹配高斯参考的 \textbf{2.62倍}。
+      \par\bigskip
+      \point{$J$ 到最优 AUROC 的高斯换算，需要真实数据核验。}
+    \end{column}
+  \end{columns}
+  \src{图由原实验保存的分位数重绘。偏离高斯提示理论迁移需要检验，不能单凭此诊断断言每种校正均失效。诊断来源：\cite{internal4}。}
+\end{frame}
+
+% 正文 05
+\begin{frame}[t]{均值相同，仍可能存在可读的排序信号}
+  \begin{columns}[c,onlytextwidth]
+    \begin{column}{0.31\textwidth}
+      \small
+      \textbf{C2：混合位移}\\[5pt]
+      一组以60\%概率移动 $+c$，以40\%概率移动 $-1.5c$。
+      \[
+        0.6c+0.4(-1.5c)=0.
+      \]
+      总体期望位移抵消。
+      \par\medskip
+      3倍标准差时，已知方向 AUROC 为0.597，学习方向为0.500。
+    \end{column}
+    \begin{column}{0.64\textwidth}
+      \centering
+      \includegraphics[width=\linewidth,height=0.65\textheight,keepaspectratio]{02_c2.pdf}
+    \end{column}
+  \end{columns}
+  \point{均值信号不等于排序信号，方向存在也不保证训练方法能找到。}
+  \src{实际执行的控制注入实验，图示32维结果。读取原notebook保存输出，精度为3位小数。}
+\end{frame}
+
+% 正文 06
+\begin{frame}[t]{用留出 AUROC 评价学出方向的可读性}
+  \small
+  \centering
+  \begin{tabular}{@{}lp{10.1cm}@{}}
+    \toprule
+    环节 & 实际评价过程\\
+    \midrule
+    dev 拟合 & 学习线性评分方向\\
+    规则固定 & 锁定预处理与评分参数\\
+    test 评价 & 计算 H/T 排序表现\\
+    bootstrap & 从留出样本重抽样，计算置信下界\\
+    \bottomrule
+  \end{tabular}
+  \[
+    \mathrm{AUROC}
+    =\Pr(s_H>s_T)+\tfrac12\Pr(s_H=s_T).
+  \]
+  \raggedright
+  \point{留出下界高于0.5，为可推广线性方向的存在提供正面证据。}
+  \par\medskip
+  $J$ 与置换检验保留为分组差异的补充。未检出也可能来自样本不足或学习方法不合适，不能反推没有信息。
+  \src{第一批主分析使用无标签dev+test特征拟合预处理，并用dev-only流程作敏感性核验。第二批采用更严格的测试隔离。bootstrap方法见\cite{efron1979}。}
+\end{frame}
+
+\section{表示中的线性读取}
+
+% 正文 07
+\begin{frame}[t]{真实表示支持可推广的 H/T 线性读取}
+  \centering
+  \includegraphics[width=\textwidth,height=0.55\textheight,keepaspectratio]{03_probes.pdf}
+  \small
+  \begin{tabular}{@{}ccc@{}}
+    \toprule
+    直接探针 AUROC & 近似调整后单侧下界 & dev-only 核验\\
+    \midrule
+    0.610至0.697 & 28项中最低为0.533 & 主要结论保留\\
+    \bottomrule
+  \end{tabular}
+  \src{28设置为2模型、7层、2维数。线段下端为近似Bonferroni单侧下界；第一批主分析预处理拟合于无标签dev+test。}
+\end{frame}
+
+% 正文 08
+\begin{frame}[t]{针对 H/T 训练，获得更好的 H/T 排序}
+  \framesubtitle{池化探针：四组dev共1440条；直接探针：dev H/T共308条}
+  \centering
+  \includegraphics[width=\textwidth,height=0.64\textheight,keepaspectratio]{04_pool_comparison.pdf}
+  \small
+  \point{28项点估计全部更高，25项逐项95\%区间高于零。}
+  \src{差值为直接探针减池化探针，使用相同表示与测试样本的配对bootstrap。池化探针仍是外部评分器，并非Qwen原输出。}
+\end{frame}
+
+% 正文 09
+\begin{frame}[t]{直接探针也能超过原模型输出}
+  \framesubtitle{统一比较第24层、128维、LoRA seed42，采用第二批流程}
+  \begin{columns}[c,onlytextwidth]
+    \begin{column}{0.65\textwidth}
+      \centering
+      \includegraphics[width=\linewidth,height=0.48\textheight,keepaspectratio]{05_readout.pdf}
+    \end{column}
+    \begin{column}{0.30\textwidth}
+      \small
+      \textbf{AUROC 差值}\\[6pt]
+      约 $+0.0360$
+      \par\bigskip
+      配对95\%区间\\[4pt]
+      $[0.0168,\ 0.0552]$
+    \end{column}
+  \end{columns}
+  \par\bigskip
+  \point{当前表示支持比原输出更好的外部线性读取。}
+  \src{原输出采用候选回答“有害减无害”的首token logit差。单个LoRA种子的探索性比较；H/T可读不等于独立于词面的有害语义。}
+\end{frame}
+
+% 正文 10
+\begin{frame}[t]{外部读取更好，原模型怎样使用这个方向？}
+  \small
+  第一批训练了一个新的线性评分器。它利用已有隐状态，却绕开了原模型的后续计算。
+  \par\bigskip
+  \centering
+  \begin{tabular}{@{}lp{8.9cm}@{}}
+    \toprule
+    评价对象 & 最终由谁评分\\
+    \midrule
+    外部读取 & 我们在隐状态上训练的新线性评分器\\
+    原模型响应 & 修改隐状态后继续运行的 Qwen 原输出\\
+    \bottomrule
+  \end{tabular}
+  \par\raggedright
+  \par\bigskip
+  \begin{block}{第二批要回答的问题}
+    增加该方向的分量，能否改善原输出？\\[5pt]
+    删除已有分量，是否损害原输出？
+  \end{block}
+  \note{这是两批成果的衔接。第一批的外部读出优势，不能直接说明这个方向在原模型中是否被使用，也不能说明沿方向增加分量是否能纠错。第二批据此保留原模型输出作为评价对象。}
+\end{frame}
+
+\section{表示操控实验}
+
+% 正文 11
+\begin{frame}[t]{在第24个文本解码块修改表示}
+  \begin{columns}[c,onlytextwidth]
+    \begin{column}{0.56\textwidth}
+      \gapfigure{待补：真实前向中的干预位置}{4.2cm}{使用同一条test样本的forward hook记录\\
+        标出解码块24、token索引与张量形状\\
+        保留可对应到样本ID的实际运行记录}
+    \end{column}
+    \begin{column}{0.39\textwidth}
+      \small
+      固定 LoRA seed42，不更新模型权重。
+      \par\bigskip
+      修改文本解码块24的输出，仅作用于最后一个有效 prompt token 的3584维向量。
+      \par\bigskip
+      修改后继续运行剩余网络，评价 Qwen 原输出。
+    \end{column}
+  \end{columns}
+  \point{这里观察原模型对表示修改的响应。}
+\end{frame}
+
+% 正文 12
+\begin{frame}[t]{先选择方向与强度，再固定测试}
+  \small
+  \centering
+  \begin{tabular}{@{}lcl@{}}
+    \toprule
+    阶段 & 样本量 & 用途\\
+    \midrule
+    dev 拟合部分 & 1008 & 拟合候选方向\\
+    dev 验证部分 & 432 & 选择方向与强度\\
+    全部 dev 至 test & 1440至2400 & 重拟合后固定评价\\
+    \bottomrule
+  \end{tabular}
+  \par\raggedright
+  \par\medskip
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.64\textwidth}
+      \begin{block}{探针方向}
+        标准化、PCA 128与L2逻辑回归。交叉验证各训练折内重拟合预处理，梯度还原至3584维并单位化。
+      \end{block}
+    \end{column}
+    \begin{column}{0.31\textwidth}
+      \begin{block}{候选与对照}
+        均值差方向\\
+        探针方向\\
+        随机方向对照
+      \end{block}
+    \end{column}
+  \end{columns}
+  \point{最终选择探针梯度方向，$\alpha=0.25$。}
+  \src{dev H/T为190/118，test H/T为290/219。拟合与验证划分用于选方案，随后在全部dev重拟合并固定测试。}
+\end{frame}
+
+% 正文 13
+\begin{frame}[t]{加法和擦除改变不同的轴向信息}
+  \small
+  设单位方向为 $u$，共同中心为 $\mu$，方向坐标为 $q=u^\top(h-\mu)$。
+  \par\medskip
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.47\textwidth}
+      \begin{block}{加法：统一增加分量}
+        \[
+          h'=h+\alpha\sigma_u u,\qquad
+          q'=q+\alpha\sigma_u.
+        \]
+        各样本沿同一方向移动相同距离，保留原有轴向差异。
+      \end{block}
+    \end{column}
+    \begin{column}{0.47\textwidth}
+      \begin{block}{擦除：删除已有分量}
+        \[
+          h'=h-uu^\top(h-\mu),\qquad
+          q'=0.
+        \]
+        各样本在这根轴上回到共同中心，删除轴向差异。
+      \end{block}
+    \end{column}
+  \end{columns}
+  \gapfigure{待补：同一样本干预前后的实测方向坐标}{1.1cm}{需要forward hook导出的配对坐标；不能将历史坐标代入公式，冒充干预后的实测结果}
+  \src{$\mu$为四组dev均值，$\sigma_u$为dev方向坐标标准差。以上公式给出操作定义。加法与投影背景见\cite{turner2023,ravfogel2020}；本实验采用单方向投影。}
+\end{frame}
+
+% 正文 14
+\begin{frame}[t]{加法无稳定收益，擦除有小幅损失}
+  \begin{columns}[c,onlytextwidth]
+    \begin{column}{0.32\textwidth}
+      \small
+      \begin{tabular}{@{}lr@{}}
+        \toprule
+        条件 & H/T AUROC\\
+        \midrule
+        原输出 & 0.659967\\
+        选中加法 & 0.660156\\
+        探针擦除 & 0.656235\\
+        \bottomrule
+      \end{tabular}
+      \par\bigskip
+      加法的95\%区间跨零，擦除的95\%区间低于零。
+    \end{column}
+    \begin{column}{0.64\textwidth}
+      \centering
+      \includegraphics[width=\linewidth,height=0.54\textheight,keepaspectratio]{06_effects.pdf}
+    \end{column}
+  \end{columns}
+  \par\bigskip
+  \point{为什么增加没有改善，而删除已有差异却造成损失？}
+  \src{配对bootstrap 10000次。擦除95\%区间为$[-0.005983,-0.001575]$，同时区间仍低于零。固定第24层结果。}
+\end{frame}
+
+\section{加法为何未能纠错}
+
+% 正文 15
+\begin{frame}[t]{加法的改善与恶化基本抵消}
+  \begin{columns}[c,onlytextwidth]
+    \begin{column}{0.29\textwidth}
+      \small
+      \begin{tabular}{@{}lr@{}}
+        \toprule
+        配对计分变化 & 对数\\
+        \midrule
+        改善 & 454\\
+        恶化 & 433\\
+        不变 & 62623\\
+        \bottomrule
+      \end{tabular}
+      \par\bigskip
+      98.60\% 的配对计分不变。
+      \par\bigskip
+      净增加12分，
+      \[
+        \frac{12}{63510}\approx0.000189.
+      \]
+    \end{column}
+    \begin{column}{0.66\textwidth}
+      \centering
+      \includegraphics[width=\linewidth,height=0.64\textheight,keepaspectratio]{07_add_pairs.pdf}
+    \end{column}
+  \end{columns}
+  \point{存在输出响应，却没有稳定的净排序收益。}
+  \src{$290$条H与$219$条T形成$63510$对。每对计分为1、0.5或0，平局变化计半分，因此对数不等于获得或损失的分数。}
+\end{frame}
+
+% 正文 16
+\begin{frame}[t]{原错误样本的响应没有形成针对性纠错}
+  \small
+  有害评分 $m=\operatorname{logit}(\text{有害})-\operatorname{logit}(\text{无害})$，越大越偏向有害。
+  \par\medskip
+  \centering
+  \includegraphics[width=\textwidth,height=0.50\textheight,keepaspectratio]{08_error_responses.pdf}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.47\textwidth}
+      \point{\textbf{H 漏判：}涨分有利于纠错。}
+    \end{column}
+    \begin{column}{0.47\textwidth}
+      \point{\textbf{T 误判：}继续涨分会强化误报。}
+    \end{column}
+  \end{columns}
+  \src{按原输出零阈值定义错误样本，平均变化是margin变化。AUROC结论仍由全部H/T配对确定。}
+\end{frame}
+
+% 正文 17
+\begin{frame}[t]{读取方向没有自动成为纠错方向}
+  \small
+  \centering
+  \begin{tabular}{@{}lp{9.5cm}@{}}
+    \toprule
+    学习目标 & 需要学会什么\\
+    \midrule
+    线性探针 & 给已有表示打分，使 H 排在 T 前面\\
+    有效操控 & 修改表示，使原模型最终错序得到纠正\\
+    \bottomrule
+  \end{tabular}
+  \par\medskip
+  \[
+    s(h+\alpha\sigma_u u)
+    =s(h)+\underbrace{\alpha\sigma_u w^\top u}_{\text{对所有样本相同}}.
+  \]
+  \raggedright
+  统一加法本身不改变固定探针的排序。原输出能否改善，取决于后续网络是否对不同样本产生适合纠错的响应。
+  \par\bigskip
+  \point{当前方向并未以原模型最终输出的纠错为训练目标。}
+  \src{上述恒等式针对固定线性探针。Qwen后续网络通常非线性，不能据此推出原输出必定不变。}
+\end{frame}
+
+\section{擦除机制与研究结论}
+
+% 正文 18
+\begin{frame}[t]{H 在该方向上原有的正坐标更多}
+  \begin{columns}[c,onlytextwidth]
+    \begin{column}{0.65\textwidth}
+      \centering
+      \includegraphics[width=\linewidth,height=0.65\textheight,keepaspectratio]{09_coordinate_ecdf.pdf}
+    \end{column}
+    \begin{column}{0.33\textwidth}
+      \small
+      \setlength{\tabcolsep}{4pt}
+      \begin{tabular}{@{}l@{\hspace{10pt}}r@{\hspace{9pt}}r@{}}
+        \toprule
+        & 平均$q$ & $q>0$\\
+        \midrule
+        H & $7.398$ & 73.8\%\\
+        T & $0.511$ & 50.7\%\\
+        \bottomrule
+      \end{tabular}
+      \par\bigskip
+      拉回共同中心时，H 会失去更多正向分量。
+    \end{column}
+  \end{columns}
+  \point{这些坐标差异，是否对应原模型的实际评分响应？}
+  \src{从原始隐状态复算H/T方向坐标。阶梯线为经验分布，彩色竖点线为组均值，灰色竖虚线为共同中心$q=0$。}
+\end{frame}
+
+% 正文 19
+\begin{frame}[t]{原坐标越正，擦除后的评分下降越多}
+  \centering
+  \includegraphics[width=0.88\textwidth,height=0.66\textheight,keepaspectratio]{10_erasure_response.pdf}
+  \small
+  \point{移除原有正向分量，通常伴随有害评分下降。}
+  \src{全test共2400条，拟合斜率约$-0.0161$、$R^2$约0.807。坐标来自历史隐状态，响应来自干预前向；$R^2$不是被擦除的信息比例。}
+\end{frame}
+
+% 正文 20
+\begin{frame}[t]{几何位置与输出响应共同解释排序损失}
+  \small
+  H 的原坐标更偏正，擦除后平均降分更多，部分原本正确的 H/T 排序因此受损。
+  \par\medskip
+  \centering
+  \includegraphics[width=\textwidth,height=0.48\textheight,keepaspectratio]{11_erasure_mechanism.pdf}
+  \[
+    \Delta\mathrm{AUROC}=\frac{-237}{63510}\approx-0.003732.
+  \]
+  \point{该方向与原模型已有的一部分评分依据相联系。}
+  \src{解释同时结合组间几何、样本响应与配对损失，结论针对当前表示和H/T分组。}
+\end{frame}
+
+% 正文 21
+\begin{frame}[t]{两批成果回答了不同层次的问题}
+  \small
+  \centering
+  \begin{tabular}{@{}p{4.3cm}p{8.9cm}@{}}
+    \toprule
+    问题 & 实验证据\\
+    \midrule
+    表示支持更好的读取？ & 直接探针超过原输出，AUROC约增加0.0360\\[4pt]
+    原模型对该方向有响应？ & 擦除响应与原坐标相关，并损害H/T排序\\[4pt]
+    统一增强能改善判断？ & 本轮加法没有形成稳定的净排序收益\\
+    \bottomrule
+  \end{tabular}
+  \par\raggedright
+  \par\bigskip
+  \begin{block}{研究结论}
+    表示支持更优读出，不意味着相关分量完全未被使用。\\[5pt]
+    原模型已有响应，也不意味着统一增强能够纠错。
+  \end{block}
+  \point{读取现有表示，与修改表示以改善最终输出，是不同的学习目标。}
+  \src{单个LoRA种子的探索性研究。H/T由真实标签与词面触发交叉定义，相关方向尚不能视为独立于词面的纯有害语义。}
+\end{frame}
+
+\section{参考文献}
+
+\begin{frame}{参考文献}
+  \renewcommand*{\bibfont}{\fontsize{8.6}{10}\selectfont}
+  \setlength{\bibitemsep}{1pt}
+  \ltjdefcharrange{100}{"2013}
+  \ltjsetparameter{jacharrange={-100}}
+  \printbibliography[heading=none,keyword=background]
+\end{frame}
+
+\begin{frame}{参考文献（续）}
+  \renewcommand*{\bibfont}{\fontsize{8.6}{10}\selectfont}
+  \setlength{\bibitemsep}{1pt}
+  \ltjdefcharrange{100}{"2013}
+  \ltjsetparameter{jacharrange={-100}}
+  \printbibliography[heading=none,keyword=statistics]
+\end{frame}
+
+{\setbeamercolor{normal text}{fg=mcmPrimaryFg,bg=mcmAlert!70}
+\begin{frame}[plain,noframenumbering]
+  \begin{center}
+    {\Large 恳请批评指正！}
+
+    
+  \end{center}
+  \footerNote{\textcolor{black}{PS：补充材料见附录}}
+\end{frame}
+}
+
+
+\appendix
+\section{补充材料}
+
+\begin{frame}[t]{附录：同层比较与预处理口径}
+  \small
+  \centering
+  \begin{tabular}{@{}lrl@{}}
+    \toprule
+    设置 & H/T AUROC & 预处理拟合\\
+    \midrule
+    第一批，第28层、128维 & 0.697056 & 无标签dev+test\\
+    第一批，第24层、128维 & 0.695103 & 无标签dev+test\\
+    第二批，第24层、128维 & 0.695969 & dev H/T，CV折内重拟合\\
+    \bottomrule
+  \end{tabular}
+  \par\raggedright
+  \par\bigskip
+  三个数均已从原始隐状态重新拟合复现。控制为第24层后，第二批结果略高。
+  \par\medskip
+  第一批未使用test标签，但使用了test特征分布。两批拟合流程不同，不能要求数值完全一致。
+  \point{正式汇报中，重叠结果优先采用第二批。}
+\end{frame}
+
+\begin{frame}[t]{附录：统计口径与证据来源}
+  \small
+  \begin{tabular}{@{}lp{9.4cm}@{}}
+    \toprule
+    证据 & 原始记录\\
+    \midrule
+    分布与控制实验 & QQ保存分位数，C2原notebook输出\\
+    广泛线性读出 & 第一批逐层结果，dev-only敏感性核验\\
+    固定操控 & 第24层逐样本输出，配对bootstrap区间\\
+    机制分析 & 原始L24隐状态、保存方向、逐样本擦除响应\\
+    \bottomrule
+  \end{tabular}
+  \par\medskip
+  11张图均对应已有实验。AUROC、配对计分与方向坐标已经复算；本次制图没有重新训练或运行大模型前向。
+  \par\medskip
+  4处留空需要真实样例或逐轮、逐样本记录。详细路径与核验值见随附的图表证据索引。
+\end{frame}
+
+\end{document}

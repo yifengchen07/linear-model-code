@@ -1,0 +1,147 @@
+<?xml version="1.0" encoding="utf-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
+  "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<svg xmlns:xlink="http://www.w3.org/1999/xlink" width="548.928pt" height="168.624pt" viewBox="0 0 548.928 168.624" xmlns="http://www.w3.org/2000/svg" version="1.1">
+ <metadata>
+  <rdf:RDF xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
+   <cc:Work>
+    <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage"/>
+    <dc:date>2026-12-04T17:32:07.591119</dc:date>
+    <dc:format>image/svg+xml</dc:format>
+    <dc:creator>
+     <cc:Agent>
+      <dc:title>Matplotlib v3.10.3, https://matplotlib.org/</dc:title>
+     </cc:Agent>
+    </dc:creator>
+   </cc:Work>
+  </rdf:RDF>
+ </metadata>
+ <defs>
+  <style type="text/css">*{stroke-linejoin: round; stroke-linecap: butt}</style>
+ </defs>
+ <g id="figure_1">
+  <g id="patch_1">
+   <path d="M 0 168.624 
+L 548.928 168.624 
+L 548.928 0 
+L 0 0 
+z
+" style="fill: #f8f6f2"/>
+  </g>
+  <g id="axes_1">
+   <g id="patch_2">
+    <path d="M 5.59584 65.25504 
+L 83.44992 65.25504 
+L 83.44992 12.0528 
+L 5.59584 12.0528 
+z
+" clip-path="url(#p2e34d18231)" style="fill: #9c4732"/>
+   </g>
+   <g id="patch_3">
+    <path d="M 96.12384 65.25504 
+L 173.97792 65.25504 
+L 173.97792 12.0528 
+L 96.12384 12.0528 
+z
+" clip-path="url(#p2e34d18231)" style="fill: #6b7f3a"/>
+   </g>
+   <g id="patch_4">
+    <path d="M 186.65184 65.25504 
+L 264.50592 65.25504 
+L 264.50592 12.0528 
+L 186.65184 12.0528 
+z
+" clip-path="url(#p2e34d18231)" style="fill: #607a7a"/>
+   </g>
+   <g id="patch_5">
+    <path d="M 277.17984 65.25504 
+L 355.03392 65.25504 
+L 355.03392 12.0528 
+L 277.17984 12.0528 
+z
+" clip-path="url(#p2e34d18231)" style="fill: #db6720"/>
+   </g>
+   <g id="patch_6">
+    <path d="M 367.70784 65.25504 
+L 445.56192 65.25504 
+L 445.56192 12.0528 
+L 367.70784 12.0528 
+z
+" clip-path="url(#p2e34d18231)" style="fill: #b77c74"/>
+   </g>
+   <g id="patch_7">
+    <path d="M 458.23584 65.25504 
+L 536.08992 65.25504 
+L 536.08992 12.0528 
+L 458.23584 12.0528 
+z
+" clip-path="url(#p2e34d18231)" style="fill: #8b7b68"/>
+   </g>
+   <g id="text_1">
+    <text style="font-size: 9px; font-family: 'Times New Roman', 'SimSun'; text-anchor: middle" x="44.52288" y="80.267507" transform="rotate(-0 44.52288 80.267507)">赭红</text>
+   </g>
+   <g id="text_2">
+    <text style="font-size: 8px; font-family: 'Times New Roman', 'SimSun'; text-anchor: middle; fill: #5a554f" x="44.52288" y="94.695315" transform="rotate(-0 44.52288 94.695315)">#9C4732</text>
+   </g>
+   <g id="text_3">
+    <text style="font-size: 9px; font-family: 'Times New Roman', 'SimSun'; text-anchor: middle" x="135.05088" y="80.320241" transform="rotate(-0 135.05088 80.320241)">鼠尾草绿</text>
+   </g>
+   <g id="text_4">
+    <text style="font-size: 8px; font-family: 'Times New Roman', 'SimSun'; text-anchor: middle; fill: #5a554f" x="135.05088" y="94.695315" transform="rotate(-0 135.05088 94.695315)">#6B7F3A</text>
+   </g>
+   <g id="text_5">
+    <text style="font-size: 9px; font-family: 'Times New Roman', 'SimSun'; text-anchor: middle" x="225.57888" y="80.355397" transform="rotate(-0 225.57888 80.355397)">灰青</text>
+   </g>
+   <g id="text_6">
+    <text style="font-size: 8px; font-family: 'Times New Roman', 'SimSun'; text-anchor: middle; fill: #5a554f" x="225.57888" y="94.695315" transform="rotate(-0 225.57888 94.695315)">#607A7A</text>
+   </g>
+   <g id="text_7">
+    <text style="font-size: 9px; font-family: 'Times New Roman', 'SimSun'; text-anchor: middle" x="316.10688" y="80.337819" transform="rotate(-0 316.10688 80.337819)">暖橙</text>
+   </g>
+   <g id="text_8">
+    <text style="font-size: 8px; font-family: 'Times New Roman', 'SimSun'; text-anchor: middle; fill: #5a554f" x="316.10688" y="94.695315" transform="rotate(-0 316.10688 94.695315)">#DB6720</text>
+   </g>
+   <g id="text_9">
+    <text style="font-size: 9px; font-family: 'Times New Roman', 'SimSun'; text-anchor: middle" x="406.63488" y="80.320241" transform="rotate(-0 406.63488 80.320241)">灰粉</text>
+   </g>
+   <g id="text_10">
+    <text style="font-size: 8px; font-family: 'Times New Roman', 'SimSun'; text-anchor: middle; fill: #5a554f" x="406.63488" y="94.695315" transform="rotate(-0 406.63488 94.695315)">#B77C74</text>
+   </g>
+   <g id="text_11">
+    <text style="font-size: 9px; font-family: 'Times New Roman', 'SimSun'; text-anchor: middle" x="497.16288" y="80.320241" transform="rotate(-0 497.16288 80.320241)">灰褐</text>
+   </g>
+   <g id="text_12">
+    <text style="font-size: 8px; font-family: 'Times New Roman', 'SimSun'; text-anchor: middle; fill: #5a554f" x="497.16288" y="94.695315" transform="rotate(-0 497.16288 94.695315)">#8B7B68</text>
+   </g>
+  </g>
+  <g id="axes_2">
+   <g clip-path="url(#p4bf12938cc)">
+    <image xlink:href="data:image/png;base64,
+iVBORw0KGgoAAAANSUhEUgAAApAAAAAaCAYAAAAAAWzHAAAB0UlEQVR4nO3dy3KcMBAAQIn//9ocUrkpZXvBknZYaRz7lO4TCA3oBTW1FHb98/tXa62VUQs2xzrtbb/tx3xsvYi5dr8eM0S+jJmv0W3d9Lc/ZxQ9t72PmUfu32Lm+p/Hx0PrmPHyQZ0p7hHxozFX/aH6/VyEMUE75slLxVyHviPmaXL3Yp6KuzX/wzHj7jrmeQ5Xz5doNtb3cDbm+Tk3xwRn7GMe23FZF3/2qT9vv+7aFBuWTeN29re/V87t/hl4bnfXDttxFUZlN+0Iy64ejGvq/bTT2J6707Vv+zqNyzhNbT0Gffu+OD+fVaL+RvNzNwZTWV/3uuTi2kN/V+vgO+ZnZy6ifr3o62qNRv1ardGhXy/WwDTme/feom3tbh6S6y7q66ptQ9nmutu9HzfW4ptj2AMAgIWjS0kBAGDpKKWuawEAwMPh90cAADK8wgYAYF9r5aheYQMAsKtWX2EDAJDRJJAAAGT4BRIAgCQJJAAAKRJIAAByX2HH/x8WAABuvsKu1Z/xAQBgn1fYAACkSCABAEiRQAIAkCKBBAAgRQIJAECKBBIAgBQJJAAAKRJIAABSJJAAAKRIIAEASGgSSAAA9rVSy9ESAQAAlP9aLaX8BUyz21YejpjGAAAAAElFTkSuQmCC" id="image73ac0e8409" transform="scale(1 -1) translate(0 -18.72)" x="73.728" y="-115.2" width="472.32" height="18.72"/>
+   </g>
+  </g>
+  <g id="axes_3">
+   <g clip-path="url(#p2b9a8321f7)">
+    <image xlink:href="data:image/png;base64,
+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" id="image0a29a8ea9b" transform="scale(1 -1) translate(0 -19.44)" x="73.728" y="-146.304" width="472.32" height="19.44"/>
+   </g>
+  </g>
+  <g id="text_13">
+   <text style="font-size: 9px; font-family: 'Times New Roman', 'SimSun'; text-anchor: start" x="8.784" y="126.783281" transform="rotate(-0 8.784 126.783281)">连续</text>
+  </g>
+  <g id="text_14">
+   <text style="font-size: 9px; font-family: 'Times New Roman', 'SimSun'; text-anchor: start" x="8.784" y="158.624859" transform="rotate(-0 8.784 158.624859)">发散</text>
+  </g>
+ </g>
+ <defs>
+  <clipPath id="p2e34d18231">
+   <rect x="2.88" y="2.88" width="543.168" height="91.728"/>
+  </clipPath>
+  <clipPath id="p4bf12938cc">
+   <rect x="73.728" y="115.2" width="472.32" height="18.72"/>
+  </clipPath>
+  <clipPath id="p2b9a8321f7">
+   <rect x="73.728" y="147.024" width="472.32" height="18.72"/>
+  </clipPath>
+ </defs>
+</svg>

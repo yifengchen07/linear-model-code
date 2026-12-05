@@ -1,1 +1,16 @@
 *.DS_STORE
+*.aux
+*.bbl
+*.bcf
+*.log
+*.nav
+*.out
+presentation/beamer/main.pdf
+*.run.xml
+*.snm
+*.synctex.gz
+*.synctex.gz(busy)
+*.toc
+*.blg
+*.fls
+*.fdb_latexmk

@@ -1,0 +1,1436 @@
+% ============================================================================
+% midcenturymodern.sty  —  Overleaf / LuaLaTeX
+% 字体只在此文件顶部设置；主 tex 使用 \usepackage{midcenturymodern}。
+% 字体路径相对于 Overleaf 主 tex 文件；请同时上传英文 OTF 和中文 TTF。
+% ============================================================================
+\ProvidesPackage{midcenturymodern}[2026/11/20 v2.6 CJK OTF-TTF file loading fixed]
+
+% ============================================================================
+% A. FONT SETTINGS — 字体配置【修改字体只改这里】
+% ============================================================================
+%
+% 【英文正文】Tiempos Text
+% 适用：正文、列表、目录、页脚、页副标题、封面副标题/作者/学校/日期。
+% 【英文标题】Tiempos Headline
+% 适用：封面主标题、每页标题、章节页标题、block 标题。
+%
+% OTF 存放路径（最后要有 /）。注意：这是字体文件夹，不是字体名称。
+\def\mcmEnglishFontPath{fonts/tiempos/tiempos-font-family/}
+
+% --- 英文正文：Tiempos Text（普通/粗体/斜体/粗斜体） ---
+\def\mcmEnglishBodyRegular{TestTiemposText-Regular-BF66457a50cd521.otf}
+\def\mcmEnglishBodyBold{TestTiemposText-Bold-BF66457a4f03c40.otf}
+\def\mcmEnglishBodyItalic{TestTiemposText-RegularItalic-BF66457a50421c2.otf}
+\def\mcmEnglishBodyBoldItalic{TestTiemposText-BoldItalic-BF66457a50155b4.otf}
+
+% --- 英文标题：Tiempos Headline（普通/粗体/斜体/粗斜体） ---
+\def\mcmEnglishTitleRegular{TestTiemposHeadline-Regular-BF66457a508e31a.otf}
+\def\mcmEnglishTitleBold{TestTiemposHeadline-Bold-BF66457a5113d17.otf}
+\def\mcmEnglishTitleItalic{TestTiemposHeadline-RegularItalic-BF66457a5091d70.otf}
+\def\mcmEnglishTitleBoldItalic{TestTiemposHeadline-BoldItalic-BF66457a5072af7.otf}
+
+% 【中文字体：直接读取 Overleaf 上传的 .ttf 文件】
+% 仅修改以下三行：文件夹路径（末尾保留 /）、正文文件、标题文件。
+% 文件名必须与 Overleaf 左侧文件树一致，包括空格、大小写。
+% 使用文件名而不是字体内部家族名；此处请勿输入 fonts/ 全路径。
+\def\mcmChineseFontPath{fonts/ming/}
+\def\mcmChineseBodyFile{ming-body.TTF}   % 正文：W15
+\def\mcmChineseTitleFile{ming-title.TTF}  % 标题：W40
+% 中文正文粗体采用 W40；如需中间字重，可把该行替换为 W30.ttf。
+
+% ============================================================================
+% B. FONT LOADING — 字体真正加载的位置【通常不用改】
+% ============================================================================
+\setbeamersize{text margin left=2em, text margin right=2em}
+\RequirePackage{calc}
+\RequirePackage{tikz}
+\RequirePackage{etoolbox}
+\RequirePackage{iftex}
+\ifLuaTeX\else
+  \PackageError{midcenturymodern}{This theme requires LuaLaTeX}
+    {Select LuaLaTeX in Overleaf's Menu > Compiler.}
+\fi
+\RequirePackage{fontspec}
+\RequirePackage[UTF8,scheme=plain,fontset=none]{ctex}
+\RequirePackage{hyperref}
+\RequirePackage{ragged2e}
+\defaultfontfeatures{Ligatures=TeX}
+\setbeamertemplate{frametitle continuation}{}
+
+% Test Tiempos 缺少部分标点；字体缺失字形由 Latin Modern Roman 补足。
+% 仅在缺字时才回退，不替换 Tiempos 本来支持的字符。
+\directlua{
+  luaotfload.add_fallback("mcm-punctuation", {"LatinModernRoman:mode=node"})
+}
+
+% 明确报告缺失的 OTF，避免静默切换成别的英文正文字体。
+\newcommand{\mcmRequireFontFile}[1]{%
+  \IfFileExists{\mcmEnglishFontPath#1}{}{
+    \PackageError{midcenturymodern}{Missing English font: #1}
+      {Upload the OTF into the folder set by mcmEnglishFontPath.}%
+  }%
+}
+\mcmRequireFontFile{\mcmEnglishBodyRegular}
+\mcmRequireFontFile{\mcmEnglishBodyBold}
+\mcmRequireFontFile{\mcmEnglishBodyItalic}
+\mcmRequireFontFile{\mcmEnglishBodyBoldItalic}
+\mcmRequireFontFile{\mcmEnglishTitleRegular}
+\mcmRequireFontFile{\mcmEnglishTitleBold}
+\mcmRequireFontFile{\mcmEnglishTitleItalic}
+\mcmRequireFontFile{\mcmEnglishTitleBoldItalic}
+
+\ExplSyntaxOn
+% (1) 英文正文（Beamer 默认用无衬线族）；\textrm 同样采用 Tiempos Text。
+\exp_args:Nx \setsansfont {TiemposText} [
+  Path=\mcmEnglishFontPath,
+  UprightFont=\mcmEnglishBodyRegular,
+  BoldFont=\mcmEnglishBodyBold,
+  ItalicFont=\mcmEnglishBodyItalic,
+  BoldItalicFont=\mcmEnglishBodyBoldItalic,
+  RawFeature={fallback=mcm-punctuation}]
+\exp_args:Nx \setmainfont {TiemposText} [
+  Path=\mcmEnglishFontPath,
+  UprightFont=\mcmEnglishBodyRegular,
+  BoldFont=\mcmEnglishBodyBold,
+  ItalicFont=\mcmEnglishBodyItalic,
+  BoldItalicFont=\mcmEnglishBodyBoldItalic,
+  RawFeature={fallback=mcm-punctuation}]
+\renewcommand{\familydefault}{\sfdefault}
+
+% (2) 英文标题：Tiempos Headline；原模板标题额外字距 = 6。
+\exp_args:NNx \newfontfamily \mcmTitleFont {TiemposHeadline} [
+  Path=\mcmEnglishFontPath,
+  UprightFont=\mcmEnglishTitleRegular,
+  BoldFont=\mcmEnglishTitleBold,
+  ItalicFont=\mcmEnglishTitleItalic,
+  BoldItalicFont=\mcmEnglishTitleBoldItalic,
+  LetterSpace=6.0,
+  RawFeature={fallback=mcm-punctuation}]
+
+% (3) 封面信息：同 Tiempos Text，仅增加字距 = 14。
+\exp_args:NNx \newfontfamily \mcmTitleMetaFont {TiemposText} [
+  Path=\mcmEnglishFontPath,
+  UprightFont=\mcmEnglishBodyRegular,
+  BoldFont=\mcmEnglishBodyBold,
+  ItalicFont=\mcmEnglishBodyItalic,
+  BoldItalicFont=\mcmEnglishBodyBoldItalic,
+  LetterSpace=14.0,
+  RawFeature={fallback=mcm-punctuation}]
+
+\ExplSyntaxOff
+% (4) 中文字体采用 Path=... + 文件名，不能把带 / 的文件路径
+%     直接当作字体家族名传入 \setCJKmainfont（LuaLaTeX 会无法正确选择）。
+\newcommand{\mcmRequireChineseFile}[1]{%
+  \IfFileExists{\mcmChineseFontPath#1}{}{%
+    \PackageError{midcenturymodern}{Missing Chinese font file: #1}
+      {Upload the TTF to the Overleaf folder configured by mcmChineseFontPath.}%
+  }%
+}
+\mcmRequireChineseFile{\mcmChineseBodyFile}
+\mcmRequireChineseFile{\mcmChineseTitleFile}
+\setCJKmainfont[Path=\mcmChineseFontPath,
+  UprightFont=\mcmChineseBodyFile,BoldFont=\mcmChineseTitleFile]{MCMChineseBody}
+\setCJKsansfont[Path=\mcmChineseFontPath,
+  UprightFont=\mcmChineseBodyFile,BoldFont=\mcmChineseTitleFile]{MCMChineseBody}
+\setCJKmonofont[Path=\mcmChineseFontPath]{\mcmChineseBodyFile}
+\newCJKfontfamily\mcmChineseBodyFont[Path=\mcmChineseFontPath,
+  UprightFont=\mcmChineseBodyFile,BoldFont=\mcmChineseTitleFile]{MCMChineseBody}
+\newCJKfontfamily\mcmChineseTitleFont[Path=\mcmChineseFontPath,
+  UprightFont=\mcmChineseTitleFile,BoldFont=\mcmChineseTitleFile]{MCMChineseTitle}
+
+% ============================================================================
+% C. FONT ROLES — 使用位置对照【无需改字体文件名】
+% ============================================================================
+% 位置                 英文                    中文
+% 正文/目录/页脚       Tiempos Text            香萃 W15
+% 封面主标题           Tiempos Headline        香萃 W40
+% 封面其他信息         Tiempos Text (加字距)   香萃 W15
+% 每页标题/章节页      Tiempos Headline        香萃 W40
+% 每页副标题           Tiempos Text            香萃 W15
+% block 标题          Tiempos Headline        香萃 W15 (粗体使用 W40)
+% ============================================================================
+
+% Beamer 封面信息使用英文正文，并增加字距（已在 B 区定义）。
+\newif\ifmcmTitleMetaCaps
+\mcmTitleMetaCapstrue
+\newcommand{\mcmTitleMetaFormat}[1]{%
+  {\mcmTitleMetaFont\mcmChineseBodyFont
+   \ifmcmTitleMetaCaps\mcm@upper{#1}\else#1\fi}}
+
+% \mcm@upper: \MakeUppercase for a beamer title field.  Beamer prefixes
+% \insertauthor and \insertinstitute with two \def's that give \inst and
+% \and the meaning that field wants (\quad between authors, a line break
+% between institutes).  The case changer expands its argument and cannot
+% expand a \def, which raises three errors per title page and mangles the
+% separators.  So: expand the field once, run those \def's here -- as
+% \protected macros, so the case changer copies \inst/\and through
+% untouched instead of expanding \quad or \\[1em] into uppercased garbage --
+% and hand it only what is left, the text itself.
+\long\def\mcm@upper#1{\begingroup\expandafter\mcm@stripdefs#1\mcm@stop}
+\long\def\mcm@stripdefs{\@ifnextchar\def{\mcm@takedef}{\mcm@upperrest}}
+% A long author line breaks where TeX likes, and TeX may well like the space
+% inside somebody's name: the field is user text and nothing here can tell a
+% first name from a surname. Two things were tried and do not work.
+%
+% Giving \and a negative penalty is BIMODAL, not a nudge: 0 and -5 leave the
+% break inside the name, -10 and beyond put every author on a line of its own.
+% There is no value in between, because \and is a rigid \quad -- a worse
+% breakpoint than a stretchy interword space until the penalty overwhelms the
+% badness, at which point it overwhelms it everywhere. Measured on case 12 of
+% test/titlepage.tex, nine authors.
+%
+% So the field is left alone. Write a long list with \and, which at least
+% offers TeX a wide separator to land on, and bind a name that must not split
+% with a tie: Alice~Vaudrenne.
+\long\def\mcm@takedef\def#1#2{\protected\def#1{#2}\mcm@stripdefs}
+\long\def\mcm@upperrest#1\mcm@stop{\MakeUppercase{#1}\endgroup}
+
+% Uppercase titles (default on). Disable: \mcmTitleUppercasefalse
+\newif\ifmcmTitleUppercase
+\mcmTitleUppercasetrue
+
+% Extra word spacing on the title page (default 0.5em)
+\newlength{\mcmTitleWordSpacing}
+\setlength{\mcmTitleWordSpacing}{0.5em}
+
+% Helper: apply title font + optional uppercase
+\newcommand{\mcmTitleFormat}[1]{%
+  {\mcmTitleFont\mcmChineseTitleFont
+   \ifmcmTitleUppercase\MakeUppercase{#1}\else#1\fi}%
+}
+
+% 页标题与封面标题统一采用同一套标题字体。
+\newcommand{\mcmFrameTitleFormat}[1]{%
+  {\mcmTitleFont\mcmChineseTitleFont
+   \ifmcmTitleUppercase\MakeUppercase{#1}\else#1\fi}%
+}
+% 页面副标题使用英文正文与中文正文。
+\newcommand{\mcmFrameSubtitleFormat}[1]{%
+  {\sffamily\mcmChineseBodyFont#1}%
+}
+
+\mode<presentation>{
+  \usetheme{default}
+  \usefonttheme{professionalfonts}
+  \setbeamertemplate{navigation symbols}{}
+}
+
+% ---------------------------------------------------------------------------
+% COLOUR PALETTE
+% ---------------------------------------------------------------------------
+\definecolor{mcmDeepGreen}{HTML}{09342A}
+\definecolor{mcmGreen}{HTML}{177F6B}
+\definecolor{mcmLightGreen}{HTML}{EEFAF4}
+\definecolor{mcmBg}{HTML}{F8F6F2}
+\definecolor{mcmMintBlock}{HTML}{EAF8F2}
+\definecolor{mcmMintTitle}{HTML}{4DB896}
+\definecolor{mcmLightGray}{HTML}{F5F5F5}
+\definecolor{mcmBlack}{HTML}{1A1A1A}
+\definecolor{mcmDeepBlue}{HTML}{002d4d}
+\definecolor{mcmDarkBlue}{HTML}{1a2a3b}
+\definecolor{mcmLightBlue}{HTML}{BFE5EE}
+\definecolor{mcmTerracotta}{HTML}{9C4732}
+\definecolor{mcmKraft}{HTML}{DEC5A6}
+\definecolor{mcmKraftLight}{HTML}{E8D5B5}
+\definecolor{mcmPink}{HTML}{E8637D}
+\definecolor{mcmLightPink}{HTML}{FCEEF1}
+\definecolor{mcmAmber}{HTML}{DB6720}
+\definecolor{mcmLightAmber}{HTML}{FAEBD7}
+\definecolor{mcmSage}{HTML}{6B7F3A}
+\definecolor{mcmLightSage}{HTML}{EFF2E6}
+
+% ---------------------------------------------------------------------------
+% SEMANTIC COLOUR ALIASES — set by \mcmTheme
+% ---------------------------------------------------------------------------
+\colorlet{mcmPrimary}{mcmDeepBlue}
+\colorlet{mcmPrimaryDark}{mcmDarkBlue}
+\colorlet{mcmPrimaryFg}{mcmLightGray}
+\colorlet{mcmPrimaryAccent}{mcmLightBlue}
+\colorlet{mcmPrimaryMuted}{mcmDeepBlue!10}
+\colorlet{mcmPip}{mcmDeepBlue}
+\colorlet{mcmBlockTitleFg}{mcmDeepBlue}
+\colorlet{mcmScanLine}{mcmDeepBlue!55}
+\colorlet{mcmAlert}{mcmPink}
+\colorlet{mcmExample}{mcmMintTitle}
+
+% ---------------------------------------------------------------------------
+% THEME COMMAND
+% ---------------------------------------------------------------------------
+\newcommand{\mcmTheme}[1]{%
+  \def\mcm@theme{#1}%
+  \ifstrequal{#1}{Kraft}{%
+    \colorlet{mcmPrimary}{mcmTerracotta}%
+    \colorlet{mcmPrimaryDark}{mcmTerracotta!80!black}%
+    \colorlet{mcmPrimaryFg}{mcmKraft}%
+    \colorlet{mcmPrimaryAccent}{mcmKraftLight}%
+    \colorlet{mcmPrimaryMuted}{mcmTerracotta!10}%
+    \colorlet{mcmPip}{mcmTerracotta}%
+    \colorlet{mcmBlockTitleFg}{mcmTerracotta}%
+    \colorlet{mcmScanLine}{mcmTerracotta!55}%
+    \colorlet{mcmAlert}{mcmAmber}%
+    \colorlet{mcmExample}{mcmSage}%
+    \mcm@applytheme
+  }{%
+    \colorlet{mcmPrimary}{mcmDeepBlue}%
+    \colorlet{mcmPrimaryDark}{mcmDarkBlue}%
+    \colorlet{mcmPrimaryFg}{mcmLightGray}%
+    \colorlet{mcmPrimaryAccent}{mcmLightBlue}%
+    \colorlet{mcmPrimaryMuted}{mcmDeepBlue!10}%
+    \colorlet{mcmPip}{mcmDeepBlue}%
+    \colorlet{mcmBlockTitleFg}{mcmDeepBlue}%
+    \colorlet{mcmScanLine}{mcmDeepBlue!55}%
+    \colorlet{mcmAlert}{mcmPink}%
+    \colorlet{mcmExample}{mcmMintTitle}%
+    \mcm@applytheme
+  }%
+}
+
+% The four pastels used to be four hand-picked hex values, and measuring them
+% showed no common rule at all: expressed as their own accent mixed into the
+% page, mcmLightPink was 2 %, mcmLightSage 6 %, mcmMintBlock 7 % and
+% mcmLightAmber 12 % — six times' spread, which is why the alert block was
+% barely visible in DeepBlue and clearly visible in Kraft. Every block colour
+% is now built from its accent by one rule (roadmap point 7, "socle B"):
+%   body  = accent!12!mcmBg     the tinted surface
+%   band  = accent!35!mcmBg     the title band, two values of the same pastel
+%   title = accent!75!black     dark enough to read on the band
+% The named pastels are kept in the palette above for anyone who uses them
+% directly, but no block reads them any more.
+\newcommand{\mcm@applytheme}{%
+  \colorlet{mcmAlertBg}{mcmAlert!12!mcmBg}%
+  \colorlet{mcmAlertBandBg}{mcmAlert!35!mcmBg}%
+  \colorlet{mcmAlertBandFg}{mcmAlert!75!black}%
+  \colorlet{mcmExampleBg}{mcmExample!12!mcmBg}%
+  \colorlet{mcmExampleBandBg}{mcmExample!35!mcmBg}%
+  \colorlet{mcmExampleBandFg}{mcmExample!75!black}%
+  \setbeamercolor{frametitle}{fg=mcmPrimaryFg, bg=mcmPrimary}%
+  \setbeamercolor{framesubtitle}{fg=mcmPrimaryAccent, bg=mcmPrimary}%
+  \setbeamercolor{block title}{fg=mcmBlockTitleFg, bg=mcmBg}%
+  \setbeamercolor{block title alerted}{fg=mcmAlertBandFg, bg=mcmAlertBandBg}%
+  \setbeamercolor{block body alerted}{fg=mcmBlack, bg=mcmAlertBg}%
+  \setbeamercolor{block title example}{fg=mcmExampleBandFg, bg=mcmExampleBandBg}%
+  \setbeamercolor{block body example}{fg=mcmBlack, bg=mcmExampleBg}%
+  \setbeamercolor{alerted text}{fg=mcmAlert}%
+  \setbeamercolor{example text}{fg=mcmExample}%
+  \setbeamercolor{section in toc}{fg=mcmPip}%
+  \setbeamercolor{subsection in toc}{fg=mcmPip}%
+  \setbeamercolor{bibliography entry author}{fg=mcmPip}%
+  \setbeamercolor{bibliography entry cite}{fg=mcmPip}%
+  \renewcommand{\mcmBulletColor}{mcmPip}%
+  \hypersetup{urlcolor=mcmPrimary, linkcolor=mcmPrimary, citecolor=mcmPrimary}%
+}
+
+% ---------------------------------------------------------------------------
+% GLOBAL COLOURS (theme-independent)
+% ---------------------------------------------------------------------------
+\setbeamercolor{normal text}{fg=mcmBlack, bg=mcmBg}
+\setbeamercolor{structure}{fg=mcmDeepGreen}
+\setbeamercolor{block body}{fg=mcmBlack, bg=mcmBg}
+\setbeamercolor{bibliography entry title}{fg=mcmBlack}
+\setbeamercolor{bibliography entry location}{fg=mcmBlack}
+\setbeamercolor{bibliography entry note}{fg=mcmBlack}
+
+% Bullet colour macro (must be defined before first \mcmTheme call)
+\newcommand{\mcmBulletColor}{mcmPip}
+
+% Apply default theme
+\mcmTheme{DeepBlue}
+
+% ---------------------------------------------------------------------------
+% FONT ASSIGNMENTS
+% ---------------------------------------------------------------------------
+\setbeamerfont{title}{size={\fontsize{21}{23}}, series=\bfseries}
+\setbeamerfont{subtitle}{size=\large, series=\mdseries}
+\setbeamerfont{author}{size=\Large}
+\setbeamerfont{institute}{size=\small}
+\setbeamerfont{date}{size=\scriptsize}
+\setbeamerfont{frametitle}{size=\large, series=\bfseries}
+\setbeamerfont{framesubtitle}{size=\small, series=\mdseries}
+\setbeamerfont{block title}{size=\normalsize, series=\bfseries}
+\setbeamerfont{section in toc}{size=\normalsize, series=\bfseries}
+\setbeamerfont{subsection in toc}{size=\small}
+
+% ---------------------------------------------------------------------------
+% FRAME TITLE — coloured band with accent line below, title + optional subtitle
+%
+% Knobs
+%   \mcmFrameTitleLeft    0.35cm  left padding of the band
+%   \mcmFrameTitleRight   0.40cm  right padding
+%   \mcmFrameTitleHeight  1.10cm  height of a one-line band; the white above
+%                                 and below the text is derived from it, so
+%                                 this one length sets the whole band
+%   \mcmFrameSubtitleSep  0.03cm  title to subtitle, on top of the line's own
+%                                 baselineskip: enough to tie the two lines
+%                                 together, not enough to separate them
+%   \mcmFrameTitleRise    0pt     manual nudge: the text sits that much higher
+%                                 in the band. The optical correction a line
+%                                 of capitals needs is applied automatically
+%                                 (see the template), this is only for taste
+%   \mcmFrameSubtitleSink 1pt     how much lower than geometric centre a
+%                                 title+subtitle pair sits. Two reasons, both
+%                                 optical: the pair is top-heavy (bold
+%                                 capitals over a small light line), and the
+%                                 accent rule adds 0.8pt of visible band
+%                                 below. Centred by measurement it reads as
+%                                 high — Jules, 2026-09-01
+%   \mcmFrameSubtitleGrow 0.30cm  all the height a one-line subtitle adds to
+%                                 the band. The subtitle's own line rides in
+%                                 the white a one-line band already carries;
+%                                 this is only what has to be given back so
+%                                 the two lines are not pressed against the
+%                                 edges. At 0 the band is strictly unchanged
+%                                 but the worst case (an accented capital over
+%                                 a line of descenders) is left with 1.7pt of
+%                                 white top and bottom, which reads as glued;
+%                                 0.30cm leaves 5.5pt there and 7.2pt in the
+%                                 ordinary case, against the 9.6pt of a
+%                                 one-line band.
+%   \setbeamerfont/color{framesubtitle}, \mcmFrameSubtitleFormat
+%
+% The band measures its content and grows: a `\framesubtitle`, or a title long
+% enough to wrap, used to be typeset into a `\vbox to 1.10cm` and simply ran
+% out through the bottom edge and across the accent line. The line is drawn at
+% the band's real height, so it follows, and the body starts below it.
+%
+% A one-line title comes out at exactly \mcmFrameTitleHeight with its ink where
+% the theme has always put it — existing decks and screenshots do not move.
+%
+% Three traps here:
+%
+% 1. The height is measured on a *strutted* copy of the content and the
+%    unstrutted copy is what gets printed, centred in it. Measuring the printed
+%    copy instead makes the band's height follow the letters of the title: the
+%    demo's own "Customisation Examples (cont.)" grew the band by 2.4pt over
+%    its neighbours, because parentheses descend. Struts make the height depend
+%    on the number of lines and nothing else, while centring the real ink keeps
+%    an all-capitals line optically centred instead of sitting low by its
+%    (absent) descender. The content is therefore built twice — so a
+%    \footnote or anything else with a side effect does not belong in a frame
+%    title.
+% 2. `\ifx\insertframesubtitle\@empty` is not to be trusted for "is this field
+%    empty" (see the title page, where the same test on \insertsubtitle is
+%    never true). \mcm@ftifny answers it by measurement: the field goes into a
+%    \parbox whose height is compared with that of an empty one — an empty
+%    \parbox is 2.74pt tall, not 0pt, so the comparison must be against an
+%    empty box and never against \z@.
+% 3. The subtitle is not uppercased and not tracked, and the band is ragged
+%    right: a wrapping title justified to the margin comes out with gaping
+%    word spaces, and the tracked capitals of \mcmTitleMetaFormat are for the
+%    title page's meta lines — a sentence set that way is unreadable.
+% ---------------------------------------------------------------------------
+\newlength{\mcmFrameTitleLeft}
+\setlength{\mcmFrameTitleLeft}{0.35cm}
+
+\newlength{\mcmFrameTitleRight}
+\setlength{\mcmFrameTitleRight}{0.40cm}
+
+\newlength{\mcmFrameTitleHeight}
+\setlength{\mcmFrameTitleHeight}{1.10cm}
+
+\newlength{\mcmFrameSubtitleSep}
+\setlength{\mcmFrameSubtitleSep}{0.03cm}
+
+\newlength{\mcmFrameSubtitleGrow}
+\setlength{\mcmFrameSubtitleGrow}{0.30cm}
+
+\newlength{\mcmFrameTitleRise}
+\setlength{\mcmFrameTitleRise}{0pt}
+
+\newlength{\mcmFrameSubtitleSink}
+\setlength{\mcmFrameSubtitleSink}{1pt}
+
+\newcommand{\mcmFrameTitleWidth}{%
+  \dimexpr\paperwidth-\mcmFrameTitleLeft-\mcmFrameTitleRight\relax}
+
+\newsavebox{\mcm@ftbox}      % the content as printed
+\newsavebox{\mcm@ftref}      % the same, strutted, for the height
+\newsavebox{\mcm@ftline}     % one strutted line of title, for the white
+\newsavebox{\mcm@ftsline}    % one strutted line of subtitle
+\newsavebox{\mcm@ftprobe}
+\newsavebox{\mcm@ftvoid}
+\newlength{\mcm@fth}
+\newlength{\mcm@ftnom}   % content height by line count
+\newlength{\mcm@fttop}   % white above the capitals
+\newlength{\mcm@ftbls}     % \baselineskip of the title font
+\newlength{\mcm@ftsbls}    % \baselineskip of the subtitle font
+\newcount\mcm@ftnt         % lines in the title
+\newcount\mcm@ftns         % lines in the subtitle
+\newif\if@mcmftsub
+
+\newcommand{\mcm@ftstrut}{\vphantom{Xp}}
+
+% "#1 is not empty" — measured, not tested with \ifx. (The title page has its
+% own copy of this, \mcm@tifny, tied to \mcmTitleBlockWidth.)
+\newcommand{\mcm@ftifny}[2]{%
+  \sbox\mcm@ftprobe{\parbox{\mcmFrameTitleWidth}{#1}}%
+  \sbox\mcm@ftvoid{\parbox{\mcmFrameTitleWidth}{}}%
+  \ifdim\dimexpr\ht\mcm@ftprobe+\dp\mcm@ftprobe\relax
+       >\dimexpr\ht\mcm@ftvoid+\dp\mcm@ftvoid\relax #2\fi}
+
+% The band's content. #1 is \mcm@ftstrut for the copy that is measured and
+% \relax for the copy that is printed.
+% The content, as a \vtop: its \ht is the FIRST line's height and its \dp
+% everything below that first baseline. That is what the placement below needs
+% — a minipage would not do, [c] putting the reference point in the middle and
+% [t] putting it at the very top of the box, neither of which is a baseline.
+% #1 is \mcm@ftstrut for the copy that is measured and \relax for the copy
+% that is printed.
+\newcommand{\mcm@ftbuild}[1]{%
+  \vtop{\hsize\mcmFrameTitleWidth
+    \parindent\z@\raggedright\hyphenpenalty=5000\relax
+    % \noindent FIRST: \usebeamercolor drops a colour whatsit, and a whatsit
+    % contributed in vertical mode becomes the \vtop's first item — its \ht
+    % would then be 0 and the whole content would hang below the baseline,
+    % which is not what the placement below expects.
+    {\usebeamerfont{frametitle}\noindent\usebeamercolor[fg]{frametitle}%
+     #1\mcmFrameTitleFormat{\insertframetitle}\if@mcmftsub\else#1\fi\par}%
+    \if@mcmftsub
+      \vskip\mcmFrameSubtitleSep
+      {\usebeamerfont{framesubtitle}\noindent\usebeamercolor[fg]{framesubtitle}%
+       \mcmFrameSubtitleFormat{\insertframesubtitle}#1\par}%
+    \fi}}
+
+% How many lines each field takes, and at what baselineskip. \prevgraf is the
+% line count of the paragraph just ended; it has to be read inside the box and
+% carried out with \global.
+\newcommand{\mcm@ftcount}{%
+  \global\mcm@ftnt=1 \global\mcm@ftns=0
+  \setbox\mcm@ftref\vbox{\hsize\mcmFrameTitleWidth
+    \raggedright\hyphenpenalty=5000\relax
+    {\usebeamerfont{frametitle}\global\mcm@ftbls=\baselineskip
+     \mcmFrameTitleFormat{\insertframetitle}\par\global\mcm@ftnt=\prevgraf}%
+    \if@mcmftsub
+      {\usebeamerfont{framesubtitle}\global\mcm@ftsbls=\baselineskip
+       \mcmFrameSubtitleFormat{\insertframesubtitle}\par
+       \global\mcm@ftns=\prevgraf}%
+    \fi}%
+  \ifnum\mcm@ftnt<1 \global\mcm@ftnt=1 \fi}
+
+\setbeamertemplate{frametitle}{%
+  \nointerlineskip
+  \@mcmftsubfalse
+  \mcm@ftifny{\insertframesubtitle}{\@mcmftsubtrue}%
+  % The band's height is a *line count*, never a measurement of the ink: one
+  % line is \mcmFrameTitleHeight, every further title line adds one title
+  % baselineskip, and a subtitle adds the separation plus its own lines. That
+  % is what keeps the band — and the body under it — from shifting by a point
+  % or two between slides because one title has an accented capital and the
+  % next has none. Measuring the box instead moved the demo's own
+  % "Customisation Examples (cont.)" down by 2.4pt: parentheses descend.
+  \mcm@ftcount
+  % the reference: one strutted line of title, as a \vtop, so \ht is the
+  % line's height above its baseline and \dp the descender the strut reserves
+  \sbox\mcm@ftline{\vtop{\hsize\mcmFrameTitleWidth\parindent\z@
+      \usebeamerfont{frametitle}\mcm@ftstrut\par}}%
+  \sbox\mcm@ftsline{\vtop{\hsize\mcmFrameTitleWidth\parindent\z@
+      \usebeamerfont{framesubtitle}\mcm@ftstrut\par}}%
+  \setlength{\mcm@fth}{\mcmFrameTitleHeight}%
+  \advance\mcm@fth\mcm@ftnt\mcm@ftbls
+  \advance\mcm@fth-\mcm@ftbls
+  % The first subtitle line rides in the white a one-line band already carries
+  % (some 22pt of it), so it costs \mcmFrameSubtitleGrow rather than a whole
+  % line: 0.30cm instead of the 14.7pt a second line would otherwise add.
+  % Every further subtitle line, like every further title line, does add its
+  % own baselineskip — past two lines the white really has been spent.
+  \if@mcmftsub
+    \advance\mcm@fth\mcmFrameSubtitleGrow
+    \ifnum\mcm@ftns>1
+      \advance\mcm@fth\mcm@ftns\mcm@ftsbls
+      \advance\mcm@fth-\mcm@ftsbls
+    \fi
+  \fi
+  % The content's *nominal* height, by the same line count — what the band
+  % would hold if every line were exactly one strutted line.
+  % Careful: the depth to count is the LAST line's, not the title's. Adding the
+  % title's descender when a subtitle follows counts a depth that sits in the
+  % middle of the block, and the pair comes out a point too high.
+  \setlength{\mcm@ftnom}{\ht\mcm@ftline}%
+  \advance\mcm@ftnom\mcm@ftnt\mcm@ftbls
+  \advance\mcm@ftnom-\mcm@ftbls
+  \if@mcmftsub
+    \advance\mcm@ftnom\mcmFrameSubtitleSep
+    \advance\mcm@ftnom\mcm@ftns\mcm@ftsbls
+    \advance\mcm@ftnom\dp\mcm@ftsline
+  \else
+    \advance\mcm@ftnom\dp\mcm@ftline
+  \fi
+  \sbox\mcm@ftbox{\mcm@ftbuild{\relax}}%
+  % Overflow guard: should the ink ever be taller than the band the line count
+  % asked for (a huge font override), give it room rather than let it run out.
+  % The margin is deliberately small — it must not undo the line above.
+  \ifdim\dimexpr\ht\mcm@ftbox+\dp\mcm@ftbox+0.12cm\relax>\mcm@fth
+    \setlength{\mcm@fth}{\dimexpr\ht\mcm@ftbox+\dp\mcm@ftbox+0.12cm\relax}%
+  \fi
+  % --- where the text sits in the band -------------------------------------
+  % The white above is measured to the CAPITALS and computed from the line
+  % count, never from the ink: the box is placed by a fixed \vskip and its
+  % height is forced to that of one strutted line, so the first baseline lands
+  % at the same place on every slide. Centring the ink instead — which is what
+  % \vfil...\vfil around the real box does — lifts a title whose glyphs have
+  % depth: "Customisation Examples (cont.)" sat 1.5pt higher than its
+  % neighbours because parentheses descend, and that is the "too high on some
+  % slides" this replaces. Accents now hang into the white above and
+  % descenders into the white below, as they do in the blocks.
+  %
+  % Then one correction: what the eye centres is the ink block, from the
+  % capitals of the first line down to the LAST BASELINE, not the strutted box
+  % whose bottom sits a descender lower. So half the last line's reference
+  % descender is given back to the white above — the title's own when it is
+  % alone, the subtitle's when there is one. Without it the pair of lines
+  % reads as sitting high in the band.
+  \setlength{\mcm@fttop}{0.5\dimexpr\mcm@fth-\mcm@ftnom\relax}%
+  \if@mcmftsub
+    \advance\mcm@fttop0.5\dp\mcm@ftsline
+    \advance\mcm@fttop\mcmFrameSubtitleSink
+  \else
+    \advance\mcm@fttop0.5\dp\mcm@ftline
+  \fi
+  \advance\mcm@fttop-\mcmFrameTitleRise
+  \ifdim\mcm@fttop<\z@\setlength{\mcm@fttop}{\z@}\fi
+  \ht\mcm@ftbox=\ht\mcm@ftline
+  \begin{beamercolorbox}[%
+      wd=\paperwidth,
+      ht=\mcm@fth, dp=0.0cm,
+      leftskip=\mcmFrameTitleLeft, rightskip=\mcmFrameTitleRight]{frametitle}%
+    \vbox to \mcm@fth{%
+      \vskip\mcm@fttop
+      \noindent\usebox\mcm@ftbox\par
+      \vss
+    }%
+  \end{beamercolorbox}%
+  % The accent line is drawn *in the flow*, in a box of zero height so it
+  % takes no space, and never as a `remember picture, overlay` tikzpicture:
+  % pgf resolves `current page` anchors at shipout, and a yshift written as
+  % \mcm@fth is re-expanded there too — with whatever value that length holds
+  % by then. The line then lands inside the band on a slide whose band is
+  % taller than the last one's. A literal 1.10cm never showed the bug because
+  % it could not change.
+  % Bleeding to the page edges is done the way beamercolorbox does it: an
+  % \hbox to\textwidth whose two glues may shrink by the frame margins. A bare
+  % \rule{\paperwidth} starts at the text block's left edge instead and leaves
+  % the first 0.76cm of the line unpainted.
+  \nointerlineskip
+  \vbox to 0pt{%
+    \hbox to\textwidth{%
+      \hskip0pt minus\beamer@leftmargin\relax
+      \color{mcmPrimaryFg}\rule{\paperwidth}{0.8pt}%
+      \hskip0pt minus\beamer@rightmargin\relax}%
+    \vss}%
+  \nointerlineskip
+}
+
+% ---------------------------------------------------------------------------
+% BLOCKS
+%
+% A plain block is a pip, a title and its text on the page background. An
+% alert or example block is a *title band* in a strong value of its own pastel
+% over a body in the pale one (roadmap point 7: base "B" + treatment "J3",
+% settled 2026-09-01 after seven rounds of mock-ups in local_testing/blocks/).
+%
+% Knobs
+%   \mcmBlockPad          0.45em  horizontal padding inside a block
+%   \mcmBlockPadTop       0.55em  white above the title's ink        (6.0pt/11pt)
+%   \mcmBlockPadBot       0.55em  white below the last baseline      (6.0pt/11pt)
+%   \mcmBandPad           0.47em  white above the capital and below the
+%                                 baseline of a title band           (5.2pt/11pt)
+%   \mcmBlockTitleIndent  0.3em   title indent; the pip hangs left of it
+%   \mcmBlockSep          1em     visible gap a block leaves around itself
+%
+% \mcmBlockSep is the *visible* gap a block leaves around itself, and stacking
+% blocks needs no manual \vspace: half of it is placed above and half below.
+%
+% Getting that gap to look the same for every block type takes one correction.
+% Each block is a beamercolorbox whose background is inset by \mcmBlockPad
+% (colsep*) plus 0.5ex (sep) on every side. On alert/example blocks that inset
+% is visible — it is the coloured margin around the text. On a plain block the
+% background is mcmBg, the same colour as the page, so the identical inset is
+% invisible whitespace, and two stacked plain blocks read as though they were
+% pushed 2*\mcmBlockInset further apart than two coloured ones.
+%
+% So a plain block subtracts that invisible inset back out of the skips around
+% it, and coloured blocks do not. The visible gap then comes out at
+% \mcmBlockSep for every combination — plain/plain, plain/coloured,
+% coloured/coloured.
+%
+% The correction applies to the *skips*, never to the box: the inset itself is
+% identical for all three types, so blocks of different types side by side in a
+% columns[T] row still line their titles up. That is also why the skip *above*
+% a plain block is conditional. Subtracting it unconditionally would raise a
+% plain block above a coloured one in the neighbouring column, and demo.tex
+% puts block/alertblock/exampleblock in exactly that arrangement. It is only
+% correct to subtract when something sits above for the gap to be measured
+% against — i.e. when this block directly follows another block, which is
+% precisely when \lastskip is still one of the two skips below. A columns[T]
+% column instead opens with beamer's own \vskip-1ex, and body text leaves a
+% box rather than glue (\lastskip = 0pt), so neither is mistaken for a block.
+%
+% The \nointerlineskip below each block is what makes the gap come out at
+% \mcmBlockSep exactly rather than approximately. Left to itself TeX adds
+% interline glue of \baselineskip minus the previous depth minus the height of
+% whatever box comes next, so the gap would quietly depend on what follows: a
+% following block is tall and gets the \lineskip minimum, but a columns[T] row
+% is an \hbox of \vtops whose height is only its first line, which used to add
+% some 15bp on top of the intended gap. Suppressing it makes a block leave the
+% same space above a columns row as above another block.
+%
+% (The subtraction assumes the plain "block body" colour keeps a bg — beamer
+% only applies colsep* when one is set. Blanking it would over-subtract.)
+%
+% ---- VERTICAL WHITE: five traps, every one of them measured on rendered
+% ---- pages at 600dpi, not read off the source ------------------------------
+%
+% 1. `vmode` is NOT optional on these beamercolorboxes. Without it beamer runs
+%    \leavevmode just before the content, a \vskip there splits the paragraph
+%    in two, and TeX slides ~3.1pt of interline glue in above the title: the
+%    padding then bites only from the bottom. That was the whole of the third
+%    round of mock-ups, discarded for this bug.
+%
+% 2. colsep* and sep put the same space at the top and the bottom as at the
+%    sides. 0.45em + 0.5ex = 7.82pt is right horizontally and too much
+%    vertically, so every box opens and closes with a negative \vskip that
+%    trims it back to the wanted value. Change \mcmBlockPad or the sep= and
+%    those trims follow automatically — they are written as differences.
+%
+% 3. A line's height and depth follow the glyphs that are actually in it. A
+%    title with no descender ("Limite") made a band 2.2pt shorter than one with
+%    ("Exemple"), and an accented capital made it 0.9pt taller. Every title and
+%    every body's last line therefore carries \mcmBlockStrut (\vphantom{Xp}),
+%    the reference capital-plus-descender, and what an accent sticks out above
+%    that reference is measured and taken off the white above. The band is then
+%    pad + capital + pad whatever the letters, and descenders hang into the
+%    bottom white the way accents hang into the top one.
+%
+% 4. The strut has to be at BOTH ends of the title, and the overshoot has to be
+%    measured on the real first line — hence the \vtop at \linewidth in
+%    \mcm@blockrefs, whose \ht is by definition the first line. Measuring the
+%    title in an \hbox instead (as the first version did) charges the top white
+%    for an accent that ends up on the second line, and leaves the last line
+%    with no depth at all: a two-line title then swung 4.3pt in height.
+%
+% 5. The title indent is \advance\leftskip, never \leftskip=: the
+%    beamercolorbox builds its own left inset out of that same register
+%    (beamerbasecolor.sty), so assigning to it drags the whole title 7.8pt to
+%    the left. The pip stays in an \llap, so it marks the first line only.
+%
+% The title is typeset twice — once measured, once printed — so a \footnote or
+% anything else with a side effect does not belong in a block title.
+% ---------------------------------------------------------------------------
+\newlength{\mcmBlockPad}
+\setlength{\mcmBlockPad}{0.45em}
+
+\newlength{\mcmBlockPadTop}
+\setlength{\mcmBlockPadTop}{0.55em}
+
+\newlength{\mcmBlockPadBot}
+\setlength{\mcmBlockPadBot}{0.55em}
+
+\newlength{\mcmBandPad}
+\setlength{\mcmBandPad}{0.47em}
+
+\newlength{\mcmBlockTitleIndent}
+\setlength{\mcmBlockTitleIndent}{0.3em}
+
+\newlength{\mcmBlockSep}
+\setlength{\mcmBlockSep}{1em}
+
+% The invisible inset of a plain block, on which the gap correction rests: the
+% white above the title's ink and below the last baseline, i.e. the mean of the
+% two vertical pads.
+\newcommand{\mcmBlockInset}{\dimexpr0.5\mcmBlockPadTop+0.5\mcmBlockPadBot\relax}
+
+% Half of \mcmBlockSep, less the invisible inset of a plain block.
+\newcommand{\mcmBlockHalfSep}{\dimexpr0.5\mcmBlockSep-\mcmBlockInset\relax}
+
+\newcommand{\mcmBlockAbove}{%
+  \ifdim\lastskip=\mcmBlockHalfSep\relax      % follows a plain block
+    \vskip\mcmBlockHalfSep
+  \else\ifdim\lastskip=0.5\mcmBlockSep\relax  % follows a coloured block
+    \vskip\mcmBlockHalfSep
+  \else                                       % starts a column, or follows text
+    \vskip0.5\mcmBlockSep%
+  \fi\fi}
+\newcommand{\mcmBlockBelow}{\vskip\mcmBlockHalfSep\nointerlineskip}
+
+% Coloured blocks need no correction: their inset is visible, so it reads as
+% part of the block rather than as part of the gap.
+\newcommand{\mcmBlockAboveColoured}{\vskip0.5\mcmBlockSep}
+\newcommand{\mcmBlockBelowColoured}{\vskip0.5\mcmBlockSep\nointerlineskip}
+
+% --- line metrics ----------------------------------------------------------
+\newlength{\mcm@bover}                 % accent above the reference capital
+\newlength{\mcm@bdesc}                 % reference descender
+\newlength{\mcm@pover}                 % pip above the first line of the title
+\newsavebox{\mcm@titlebox}
+\newsavebox{\mcm@refbox}
+\newsavebox{\mcm@pipbox}
+
+\newcommand{\mcmBlockStrut}{\vphantom{Xp}}
+
+% The title as it will really be broken, plus the reference line. Call inside
+% the colorbox, where \linewidth is the block's width.
+\newcommand{\mcm@blockrefs}{%
+  \sbox\mcm@refbox{\usebeamerfont{block title}Xp}%
+  \setbox\mcm@titlebox\vtop{\hsize\linewidth
+    \usebeamerfont{block title}%
+    \noindent\mcmBlockStrut\insertblocktitle\mcmBlockStrut\par}%
+  \setlength{\mcm@bdesc}{\dp\mcm@refbox}%
+  \setlength{\mcm@bover}{\dimexpr\ht\mcm@titlebox-\ht\mcm@refbox\relax}%
+  \ifdim\mcm@bover<\z@\setlength{\mcm@bover}{\z@}\fi
+  \sbox\mcm@pipbox{\rule{3pt}{1.75ex}}%
+  \setlength{\mcm@pover}{\dimexpr\ht\mcm@pipbox-\ht\mcm@titlebox\relax}%
+  \ifdim\mcm@pover<\z@\setlength{\mcm@pover}{\z@}\fi}
+
+% top of a block whose first line carries the pip (the pip is taller than the
+% capitals, so what it sticks out comes off the white)
+\newcommand{\mcm@toptrim}[1]{\vskip\dimexpr#1-\mcmBlockPad-0.5ex-\mcm@pover\relax}
+% top of a block body under a band: no pip, nothing to deduct
+\newcommand{\mcm@toptrimflat}[1]{\vskip\dimexpr#1-\mcmBlockPad-0.5ex\relax}
+% bottom of a block body: the white is counted under the last BASELINE, so a
+% descender hangs into it instead of making the block 2.3pt taller. Only when
+% the body ends in horizontal mode — after a list there is no line of ours to
+% strut, and the reference descender must then not be subtracted either.
+\newcommand{\mcm@bottrim}[1]{%
+  \ifhmode
+    \sbox\mcm@refbox{\mcmBlockStrut}%
+    \mcmBlockStrut\par
+    \vskip\dimexpr#1-\dp\mcm@refbox-\mcmBlockPad-0.5ex\relax
+  \else
+    \vskip\dimexpr#1-\mcmBlockPad-0.5ex\relax
+  \fi}
+
+% --- plain block: pip + title, no visible background -----------------------
+\setbeamertemplate{block begin}{%
+  \par\mcmBlockAbove%
+  \begin{beamercolorbox}[%
+      wd=\textwidth, colsep*=\mcmBlockPad,
+      sep=0.5ex, vmode]{block body}%
+    \mcm@blockrefs\mcm@toptrim{\mcmBlockPadTop}%
+    {\advance\leftskip\mcmBlockTitleIndent
+     \noindent\llap{\textcolor{mcmPip}{\rule{3pt}{1.75ex}}\hspace{0.45em}}%
+     \usebeamerfont{block title}\mcmTitleFont\mcmChineseBodyFont\usebeamercolor[fg]{block title}%
+     \mcmBlockStrut\insertblocktitle\mcmBlockStrut\par}%
+    \vskip0.4ex
+    \usebeamerfont{block body}\usebeamercolor[fg]{block body}%
+}
+\setbeamertemplate{block end}{%
+  \mcm@bottrim{\mcmBlockPadBot}\end{beamercolorbox}\mcmBlockBelow%
+}
+
+% --- coloured blocks: title band over a pale body ---------------------------
+% Two stacked colorboxes. The \vskip-0.5pt closes the hairline the renderer
+% would otherwise show between them; the {\parskip0pt\par}\nointerlineskip
+% keeps the paragraph break between the two boxes from adding anything.
+\newcommand{\mcm@bandbegin}[3]{% #1 band colour, #2 body colour, #3 bullet colour
+  \par\mcmBlockAboveColoured%
+  \begin{beamercolorbox}[%
+      wd=\textwidth, colsep*=\mcmBlockPad,
+      sep=0.5ex, vmode]{#1}%
+    \mcm@blockrefs
+    \vskip\dimexpr\mcmBandPad-\mcmBlockPad-0.5ex-\mcm@bover\relax
+    {\usebeamerfont{block title}\mcmTitleFont\mcmChineseBodyFont\mcmBlockStrut\insertblocktitle\mcmBlockStrut\par}%
+    \par\vskip\dimexpr\mcmBandPad-\mcm@bdesc-\mcmBlockPad-0.5ex\relax
+  \end{beamercolorbox}%
+  {\parskip0pt\par}\nointerlineskip\vskip-0.5pt%
+  \begin{beamercolorbox}[%
+      wd=\textwidth, colsep*=\mcmBlockPad,
+      sep=0.5ex, vmode]{#2}%
+    \mcm@toptrimflat{\mcmBlockPadTop}%
+    \usebeamerfont{block body}\usebeamercolor[fg]{#2}%
+    \renewcommand{\mcmBulletColor}{#3}%
+}
+\newcommand{\mcm@bandend}{%
+  \mcm@bottrim{\mcmBlockPadBot}\end{beamercolorbox}\mcmBlockBelowColoured%
+}
+
+\setbeamertemplate{block alerted begin}{%
+  \mcm@bandbegin{block title alerted}{block body alerted}{mcmAlert}%
+}
+\setbeamertemplate{block alerted end}{\mcm@bandend}
+
+\setbeamertemplate{block example begin}{%
+  \mcm@bandbegin{block title example}{block body example}{mcmExample}%
+}
+\setbeamertemplate{block example end}{\mcm@bandend}
+
+% ---------------------------------------------------------------------------
+% ITEMIZE / ENUMERATE — geometric bullets, colour follows theme
+% ---------------------------------------------------------------------------
+\addtobeamertemplate{block alerted begin}{\renewcommand{\mcmBulletColor}{mcmAlert}}{}
+\addtobeamertemplate{block alerted end}{\renewcommand{\mcmBulletColor}{mcmPip}}{}
+\addtobeamertemplate{block example begin}{\renewcommand{\mcmBulletColor}{mcmExample}}{}
+\addtobeamertemplate{block example end}{\renewcommand{\mcmBulletColor}{mcmPip}}{}
+
+% The mark is the running font's own en dash, at every level: it inherits the
+% font, the series and — crucially — the size of the level it sits on, so the
+% three levels need no separate calibration and stay right if the body size
+% ever changes. Hierarchy is carried by the indentation, as in Swiss practice.
+\setbeamertemplate{itemize item}{\textcolor{\mcmBulletColor}{\textendash}}
+\setbeamertemplate{itemize subitem}{\textcolor{\mcmBulletColor}{\textendash}}
+\setbeamertemplate{itemize subsubitem}{\textcolor{\mcmBulletColor}{\textendash}}
+
+% Numerals, bare: bold at level 1, light below. Each numeral is one step
+% smaller than the body text of its own level.
+%
+% Trap: \usebeamerfont*{itemize subitem} does NOT shrink a label — it resets it
+% to \normalsize, so a nested numeral comes out at level-1 size beside \small
+% text. The size must come from the *body* font names below, plus the explicit
+% one-step reduction.
+\setbeamertemplate{enumerate item}{%
+  {\usebeamerfont*{itemize/enumerate body}\small
+   \color{\mcmBulletColor}\bfseries\insertenumlabel}%
+}
+\setbeamertemplate{enumerate subitem}{%
+  {\usebeamerfont*{itemize/enumerate subbody}\footnotesize
+   \color{\mcmBulletColor}\insertsubenumlabel}%
+}
+\setbeamertemplate{enumerate subsubitem}{%
+  {\usebeamerfont*{itemize/enumerate subsubbody}\scriptsize
+   \color{\mcmBulletColor}\insertsubsubenumlabel}%
+}
+% ---------------------------------------------------------------------------
+% TABLE OF CONTENTS
+% ---------------------------------------------------------------------------
+\setbeamertemplate{section in toc}{%
+  \hspace{0.1cm}%
+  \raisebox{0.2ex}{\tikz{\fill[mcmPip](0,0) rectangle (0.14,0.14);}}%
+  \hspace{0.25cm}%
+  {\usebeamerfont{section in toc}\sffamily\mcmChineseBodyFont\inserttocsection}\par%
+}
+\setbeamertemplate{subsection in toc}{%
+  \hspace{0.65cm}%
+  \raisebox{0.0ex}{\tikz{\fill[mcmPip] (0,0) circle(0.055);}}%
+  \hspace{0.2cm}%
+  {\usebeamerfont{subsection in toc}\sffamily\mcmChineseBodyFont\inserttocsubsection}\par%
+}
+
+% ---------------------------------------------------------------------------
+% FOOTLINE — progress bar, suppressed on the title page
+% ---------------------------------------------------------------------------
+\newif\if@mcmtitlepage
+\@mcmtitlepagefalse
+
+\addtobeamertemplate{frametitle}{\global\@mcmtitlepagefalse}{}
+\BeforeBeginEnvironment{frame}{\global\@mcmtitlepagefalse}
+
+\newcommand{\mcmFootlineContent}{%
+  \begin{tikzpicture}[remember picture, overlay]
+    \fill[mcmPrimaryMuted]
+      (current page.south west)
+      rectangle ([yshift=0.06cm]current page.south east);
+    % min(...) guards against \inserttotalframenumber defaulting to 1 on a
+    % fresh compile (no .aux yet): without it, \mcmprog would equal the raw
+    % frame number past the first pass of any 40+ frame deck, and
+    % \mcmprog\paperwidth below would overflow TeX's max dimension.
+    \pgfmathsetmacro{\mcmprog}{min(1, \insertframenumber / \inserttotalframenumber)}%
+    \fill[mcmPrimary]
+      (current page.south west)
+      rectangle ([xshift=\mcmprog\paperwidth, yshift=0.06cm]current page.south west);
+    \node[anchor=south west, inner sep=0pt]
+      at ([xshift=0.4cm, yshift=0.10cm]current page.south west)
+      {{\tiny\sffamily\mcmChineseBodyFont\color{mcmBlack!45}\insertshortauthor}};
+    \node[anchor=south, inner sep=0pt]
+      at ([yshift=0.10cm]current page.south)
+      {{\tiny\sffamily\mcmChineseBodyFont\color{mcmBlack!45}%
+        \insertsection%
+        \ifnum\value{subsection}>0\relax
+          \ -- \insertsubsection%
+        \fi
+      }};
+    \node[anchor=south east, inner sep=0pt]
+      at ([xshift=-0.4cm, yshift=0.10cm]current page.south east)
+      {{\tiny\sffamily\mcmChineseBodyFont\color{mcmBlack!45}\textbf{\insertframenumber}\,/\,\inserttotalframenumber}};
+  \end{tikzpicture}%
+  \leavevmode\hbox to \paperwidth{\vbox to 0.45cm{}\hss}%
+}
+
+\setbeamertemplate{footline}{%
+  \if@mcmtitlepage\else\mcmFootlineContent\fi%
+}
+
+% ---------------------------------------------------------------------------
+% SECTION PAGE
+% ---------------------------------------------------------------------------
+\setbeamertemplate{section page}{%
+  \begin{tikzpicture}[remember picture, overlay]
+    \fill[mcmBg]
+      (current page.south west) rectangle (current page.north east);
+    \fill[mcmPrimary]
+      (current page.south west)
+      rectangle ([xshift=0.45cm]current page.north west);
+    \fill[mcmPrimary!45]
+      ([xshift=0.45cm]current page.south west)
+      rectangle ([xshift=0.60cm]current page.north west);
+    \node[anchor=south west, inner sep=0pt,
+          font=\small\bfseries, text=mcmPrimary!55]
+      at ([xshift=1.1cm, yshift=0.18cm]current page.west)
+      {章节\ \insertsectionnumber};
+    \node[anchor=west, text width=0.80\paperwidth,
+          align=left, inner sep=0pt]
+      at ([xshift=1.1cm, yshift=-0.55cm]current page.west)
+      % 使用⑥设置的章节标题字体（中英文独立于封面）。
+      {{\mcmTitleFont\mcmChineseTitleFont\usebeamerfont{title}\color{mcmPrimary}\insertsection}};
+  \end{tikzpicture}%
+}
+
+% ---------------------------------------------------------------------------
+% SUBSECTION PAGE
+% ---------------------------------------------------------------------------
+\setbeamertemplate{subsection page}{%
+  \begin{tikzpicture}[remember picture, overlay]
+    \fill[mcmBg]
+      (current page.south west) rectangle (current page.north east);
+    \fill[mcmPrimary]
+      (current page.north west)
+      rectangle ([yshift=-0.18cm]current page.north east);
+    \node[anchor=north west, inner sep=0pt,
+          font=\small, text=mcmPrimary!50]
+      at ([xshift=1.1cm, yshift=-0.38cm]current page.north west)
+      {\insertsection\ \textbf{/}};
+    \node[anchor=west, text width=0.80\paperwidth,
+          align=left, inner sep=0pt]
+      at ([xshift=1.1cm, yshift=0.4cm]current page.west)
+      {%
+        {\small\color{mcmPrimary!60}章节\ %
+         \insertsectionnumber.\insertsubsectionnumber}\\[0.3cm]
+        % 子章节过渡标题使用⑥设置的独立中英文字体。
+        {\mcmTitleFont\mcmChineseTitleFont\usebeamerfont{frametitle}\color{mcmPrimary}%
+         \insertsubsection}%
+      };
+  \end{tikzpicture}%
+}
+
+
+% ---------------------------------------------------------------------------
+% TITLE PAGE
+%
+% Layout knobs
+%   \mcmFooterHeight       footer strip height              (default 4.15em)
+%   \mcmLogoVOffset        logo vertical offset             (default 0cm)
+%   \mcmLineSpacing        scan line spacing                (default 0.15cm)
+%   \mcmTitleStripRef      strip height the text block sits on (default 5em)
+%   \mcmTitleBlockWidth    width of the text block          (default 0.88\paperwidth)
+%   \mcmTitleRightMargin   its distance to the right edge   (default 0.06\paperwidth)
+%   \mcmTitleTopMargin     clearance below the top edge     (default 1.30cm)
+%   \mcmTitleFooterGap     clearance above the footer strip (default 0.5cm)
+%
+% Type sizes and vertical rhythm (all scaled together by the auto-fit below)
+%   \mcmTitleFS \mcmSubtitleFS \mcmAuthorFS \mcmInstituteFS \mcmDateFS
+%   \mcmTitleSubtitleSep \mcmTitleRuleSep \mcmTitleAuthorSep
+%   \mcmTitleInstituteSep \mcmTitleDateSep
+%   \mcmTitleRuleWidth \mcmTitleRuleThickness
+%
+% Subtitle, author, institute and date are set in letterspaced capitals
+% (\mcmTitleMetaFormat); \mcmTitleMetaCapsfalse gives them back as written,
+% which is what a nine-name author list wants.
+%
+% AUTO-FIT.  Title, subtitle, author and institute are typeset into a single
+% box which is then measured.  Too tall for the space between the top margin
+% and the date line?  Every type size and every gap is scaled down in 4%
+% steps until it fits (floor \mcmTitleMinScale).  Much shorter than that
+% space?  They are scaled *up* the same way (ceiling \mcmTitleMaxScale) so a
+% two-word title does not look lost on an empty slide.  The block is then
+% centred in whatever room is left.  That is what lets one template carry a
+% two-word title and a thirty-word one.
+%
+% Empty fields cost nothing: each element is measured before it is emitted,
+% so an absent subtitle/author/institute/date leaves no gap behind.  (Do not
+% go back to `\ifx\insertsubtitle\@empty' — beamer never makes that test
+% true, so the subtitle gap was always inserted, even with no subtitle.)
+%
+% The logo is automatically positioned so that there is always 0.75cm of
+% scan lines to its right. The gap width adapts to the logo size.
+% Both gap edges use cosine-modulated rounding for an organic shape.
+% ---------------------------------------------------------------------------
+\newsavebox{\mcmTitleGraphicBox}
+\newlength{\mcmLogoW}
+\newlength{\mcmLogoH}
+% Strip height. 4.15em is 1.6cm at the default 11pt; the floor is the logo,
+% 0.8cm tall for the demo's 3cm-wide mark, which leaves it 0.4cm of air.
+\newlength{\mcmFooterHeight}
+\setlength{\mcmFooterHeight}{4.15em}
+\newlength{\mcmLogoVOffset}
+\setlength{\mcmLogoVOffset}{0cm}
+\newif\if@mcmhaslogo
+
+% Scan line spacing, kept at ~9.3% of the strip height so the seven lines hold
+% the same proportion of it they had when the strip was taller.
+\newlength{\mcmLineSpacing}
+\setlength{\mcmLineSpacing}{0.15cm}
+
+% --- Text block geometry ---------------------------------------------------
+\newlength{\mcmTitleBlockWidth}
+\newlength{\mcmTitleRightMargin}
+\newlength{\mcmTitleTopMargin}
+\setlength{\mcmTitleTopMargin}{1.30cm}
+\newlength{\mcmTitleFooterGap}
+\setlength{\mcmTitleFooterGap}{0.5cm}
+% (set here, not \AtBeginDocument, so a preamble override wins)
+\setlength{\mcmTitleBlockWidth}{0.88\paperwidth}
+\setlength{\mcmTitleRightMargin}{0.06\paperwidth}
+
+% Never let the mass rise closer than this to the top edge (it only bites when
+% the block is still too tall at \mcmTitleMinScale).
+\newlength{\mcmTitleTopMin}
+\setlength{\mcmTitleTopMin}{0.45cm}
+
+% --- Where the title block's floor sits ------------------------------------
+% The floor follows max(\mcmFooterHeight, \mcmTitleStripRef), not the strip
+% itself: a shorter strip then frees coloured background under the date instead
+% of pulling the whole block down (and letting the auto-fit grow it). 5em is the
+% height the strip had when the block's position was settled, so shortening the
+% strip to 4.15em left everything above it exactly where it was. A *taller*
+% strip still pushes the block up. \setlength{\mcmTitleStripRef}{0pt} makes the
+% block follow the strip again.
+\newlength{\mcmTitleStripRef}
+\setlength{\mcmTitleStripRef}{5em}
+\newlength{\mcmTitleFloorH}
+
+% --- Type sizes and vertical rhythm on the title page ----------------------
+% The secondary fields are small: their rank comes mostly from the letterspaced
+% capitals, not from size. Two exceptions.
+%
+% The author, at 11pt: the name is what the reader looks for, so it must
+% clearly outrank the institute below it -- 9.5pt over 8pt was a difference one
+% had to go looking for. 11pt is the ceiling, not a taste: at 12pt the
+% nine-author case of test/titlepage.tex breaks between a first name and its
+% surname (GRETA / KELLWIG), and nothing catches that -- the auto-fit measures
+% height, never the width of a line.
+%
+% The subtitle, at 10pt (8.5pt until 2026-09-07, "a bit too small" -- Jules).
+% Nothing mechanical bounds it: 8.5, 9.5, 10 and 10.5 all give the 25 cases of
+% test/titlepage.tex zero Overfull and zero errors, and on an uncrowded page
+% the auto-fit does not have to shrink the title to pay for the extra height.
+% The bound is optical. The subtitle belongs to the title group, above the
+% rule, so it may sit close to the author's 11pt without inverting anything --
+% they are in different groups. Past 10.5pt it starts to rival the title's own
+% measure and the group reads as two titles.
+\newlength{\mcmTitleFS}     \setlength{\mcmTitleFS}{21pt}
+\newlength{\mcmSubtitleFS}  \setlength{\mcmSubtitleFS}{11pt}
+\newlength{\mcmAuthorFS}    \setlength{\mcmAuthorFS}{12pt}
+\newlength{\mcmInstituteFS} \setlength{\mcmInstituteFS}{8.7pt}
+\newlength{\mcmDateFS}      \setlength{\mcmDateFS}{7.1pt}
+
+% The rule sits under the title *and its subtitle*: the subtitle names the
+% talk, not the people giving it, so it belongs with the title. Two pairs of
+% gaps, chosen by whether the title is one line or more, and both summing to
+% 0.49cm so the rule -- and the author, institute and date under it -- sit at
+% the same height whichever branch is taken. Keep that sum equal, or a
+% one-line title starts resizing the whole block.
+%
+% Three things decide these four numbers, none of them obvious from the
+% source:
+%
+% 1. NOMINAL LENGTHS ARE NOT WHAT THE EYE READS. Measured on the render, ink
+%    to ink, the gap under an all-caps subtitle is some 20px larger than the
+%    gap above it for the same nominal length: the subtitle has no descenders,
+%    so the white below its baseline is not the white its line box suggests.
+%    Equal lengths look lopsided. Always re-measure on a render; never reason
+%    from these numbers alone.
+% 2. THE SUBTITLE MUST READ AS NEARER THE TITLE THAN THE RULE -- nearer, not
+%    glued, and by a clear margin. Made equidistant it floats between the two
+%    instead of belonging to the title, and the title stops reading as a
+%    block. Aim for roughly 1.4 to 1.7 between the measured gaps.
+% 3. ONE LINE AND SEVERAL ARE DIFFERENT PROBLEMS. A title that WRAPS carries
+%    its own interline as a reference: the subtitle has to clear it or it
+%    reads as one more title line. A title on ONE line offers no such
+%    reference -- and, set flush right, no left edge either -- so it needs the
+%    subtitle closer to bind the two into a group.
+%
+% If the type sizes move, re-measure and aim for those ratios rather than
+% reusing these lengths.
+\newlength{\mcmTitleSubtitleSep}  \setlength{\mcmTitleSubtitleSep}{0.28cm}
+\newlength{\mcmTitleRuleSep}      \setlength{\mcmTitleRuleSep}{0.21cm}
+\newlength{\mcmTitleSubtitleSepOne}\setlength{\mcmTitleSubtitleSepOne}{0.24cm}
+\newlength{\mcmTitleRuleSepOne}   \setlength{\mcmTitleRuleSepOne}{0.25cm}
+
+% Is the title one line, or more? \prevgraf -- what the frame title band uses
+% for the same question -- is WRONG here: a title broken with \\ comes back as
+% one line, so the demo's own two-line title took the one-line branch. Measure
+% instead. The title is typeset into a throwaway \vbox at the block width and
+% at the current auto-fit scale (both matter: the same title is one line at
+% 60% and two at 120%), and its height is compared against one and a half
+% baselineskips of its own font. Same reasoning as \mcm@tifny: measure the
+% box, never trust a macro-level test.
+\newif\if@mcmtsub \@mcmtsubfalse
+\newsavebox{\mcm@ttitlebox}
+\newlength{\mcm@ttitlebls}
+\newcount\mcm@tlines \mcm@tlines=1
+\newlength{\mcm@tsubsep}
+\newlength{\mcm@trulesep}
+\newcommand{\mcm@tcountlines}{%
+  \setbox\mcm@ttitlebox\vbox{\hsize\mcmTitleBlockWidth
+    \raggedleft\hyphenpenalty=5000\relax \exhyphenpenalty=5000\relax
+    {\spaceskip=\fontdimen2\font plus \fontdimen3\font minus \fontdimen4\font
+     \advance\spaceskip by \mcm@tsc{\mcmTitleWordSpacing}%
+     \usebeamerfont{title}\mcm@tfs{\mcmTitleFS}{1.10}%
+     \global\mcm@ttitlebls=\baselineskip
+     \mcmTitleFormat{\inserttitle}\par}}%
+  \ifdim\dimexpr\ht\mcm@ttitlebox+\dp\mcm@ttitlebox\relax
+        >\dimexpr 1.5\mcm@ttitlebls\relax
+    \global\mcm@tlines=2 \else \global\mcm@tlines=1 \fi
+  % The one-line pair is about binding a subtitle to a one-line title. With no
+  % subtitle there is nothing to bind, and the shorter \mcmTitleRuleSep is what
+  % keeps the rule under the title -- without this test, a bare one-line title
+  % (QA cases 02, 03, 12, 23) had its rule drop 0.16cm away from it.
+  \global\@mcmtsubfalse
+  \mcm@tifny{\insertsubtitle}{\global\@mcmtsubtrue}%
+  \setlength{\mcm@tsubsep}{\mcmTitleSubtitleSep}%
+  \setlength{\mcm@trulesep}{\mcmTitleRuleSep}%
+  \ifnum\mcm@tlines>\@ne\else
+    \if@mcmtsub
+      \setlength{\mcm@tsubsep}{\mcmTitleSubtitleSepOne}%
+      \setlength{\mcm@trulesep}{\mcmTitleRuleSepOne}%
+    \fi
+  \fi}
+\newlength{\mcmTitleAuthorSep}    \setlength{\mcmTitleAuthorSep}{0.42cm}
+\newlength{\mcmTitleInstituteSep} \setlength{\mcmTitleInstituteSep}{0.18cm}
+\newlength{\mcmTitleDateSep}      \setlength{\mcmTitleDateSep}{0.45cm}
+
+\newlength{\mcmTitleRuleWidth}     \setlength{\mcmTitleRuleWidth}{2.2cm}
+\newlength{\mcmTitleRuleThickness} \setlength{\mcmTitleRuleThickness}{0.7pt}
+
+% --- Auto-fit bounds, in percent of the nominal size -----------------------
+\newcommand{\mcmTitleMinScale}{55}   % never shrink below 55%
+\newcommand{\mcmTitleMaxScale}{145}  % never grow above 145%
+\newcommand{\mcmTitleFillScale}{62}  % grow while shorter than 62% of the room
+
+% --- Machinery -------------------------------------------------------------
+\newsavebox{\mcmTitleBlockBox}
+\newsavebox{\mcmTitleDateBox}
+\newsavebox{\mcmTitleProbeBox}
+\newsavebox{\mcmTitleEmptyBox}
+\newif\if@mcmhasdate       % set while the date box is built
+\newlength{\mcmTitleAvail}   % vertical room the block must fit in
+\newlength{\mcmTitleMass}    % block + its gap to the date + the date
+\newlength{\mcmTitleAir}     % empty space above the mass (= below it)
+\newlength{\mcmTitleBase}    % y of the bottom of that room, from page south
+\newlength{\mcmTitleTop}     % y of the top of the block, from page south
+\newlength{\mcmTitleFSa}
+\newlength{\mcmTitleFSb}
+\newcount\mcm@tpc            % current scale, in percent
+\newif\if@mcmTitleFit
+
+% Scale a length by the current auto-fit percentage.
+\newcommand{\mcm@tsc}[1]{\dimexpr#1*\mcm@tpc/100\relax}
+
+% Select a font at a scaled size; #1 = nominal size, #2 = leading factor.
+\newcommand{\mcm@tfs}[2]{%
+  \setlength{\mcmTitleFSa}{\mcm@tsc{#1}}%
+  \setlength{\mcmTitleFSb}{#2\mcmTitleFSa}%
+  \fontsize{\the\mcmTitleFSa}{\the\mcmTitleFSb}\selectfont}
+
+% Emit #2 only if #1 typesets to something. Measured in a parbox so that
+% fields containing \\ (multi-line institutes, author lists) are legal -- and
+% compared against an *empty* parbox, not against zero: an empty \parbox is
+% 2.74pt tall, not 0pt, so testing >\z@ called every field non-empty and left
+% the separation of each absent one behind.
+\newcommand{\mcm@tifny}[2]{%
+  \sbox{\mcmTitleProbeBox}{\parbox{\mcmTitleBlockWidth}{#1}}%
+  \sbox{\mcmTitleEmptyBox}{\parbox{\mcmTitleBlockWidth}{}}%
+  \ifdim\dimexpr\ht\mcmTitleProbeBox+\dp\mcmTitleProbeBox\relax
+        >\dimexpr\ht\mcmTitleEmptyBox+\dp\mcmTitleEmptyBox\relax #2\fi}
+
+% Height (height + depth) of a box, as a dimen expression.
+\newcommand{\mcm@tboxh}[1]{\dimexpr\ht#1+\dp#1\relax}
+
+% Typeset the title/subtitle/author/institute block at the current scale.
+\newcommand{\mcm@tbuild}{%
+  \mcm@tcountlines
+  \sbox{\mcmTitleBlockBox}{%
+    \begin{minipage}{\mcmTitleBlockWidth}%
+      \raggedleft
+      % One ink for the whole block. Title, subtitle, rule, author and institute
+      % (and the date, built beside it) are all \mcmPrimaryFg: the order between
+      % them is carried by size, by tracking and by the rule, not by tint. A
+      % lighter tint was tried on the subtitle, then on the author, and either
+      % way it read as a second hierarchy competing with that one.
+      \color{mcmPrimaryFg}%
+      % Discourage hyphenation strongly (a hyphen inside an uppercase title
+      % reads badly) but do not forbid it: a word longer than the block still
+      % has to break somewhere, or it runs off both edges of the slide.
+      \hyphenpenalty=5000\relax \exhyphenpenalty=5000\relax
+      \mcm@tifny{\inserttitle}{%
+        {\spaceskip=\fontdimen2\font plus \fontdimen3\font minus \fontdimen4\font
+         \advance\spaceskip by \mcm@tsc{\mcmTitleWordSpacing}%
+         \usebeamerfont{title}\mcm@tfs{\mcmTitleFS}{1.10}%
+         \mcmTitleFormat{\inserttitle}\par}}%
+      \mcm@tifny{\insertsubtitle}{%
+        \vskip\mcm@tsc{\mcm@tsubsep}%
+        {\usebeamerfont{subtitle}\mcm@tfs{\mcmSubtitleFS}{1.25}%
+         \mcmTitleMetaFormat{\insertsubtitle}\par}}%
+      \mcm@tifny{\inserttitle}{%
+        \vskip\mcm@tsc{\mcm@trulesep}%
+        {\rule{\mcm@tsc{\mcmTitleRuleWidth}}{\mcmTitleRuleThickness}\par}}%
+      \mcm@tifny{\insertauthor}{%
+        \vskip\mcm@tsc{\mcmTitleAuthorSep}%
+        {\usebeamerfont{author}\mcm@tfs{\mcmAuthorFS}{1.20}%
+         \mcmTitleMetaFormat{\insertauthor}\par}}%
+      \mcm@tifny{\insertinstitute}{%
+        \vskip\mcm@tsc{\mcmTitleInstituteSep}%
+        {\usebeamerfont{institute}\mcm@tfs{\mcmInstituteFS}{1.30}%
+         \mcmTitleMetaFormat{\insertinstitute}\par}}%
+    \end{minipage}}%
+}
+
+% Shrink, then grow, until the block sits well in \mcmTitleAvail.
+\newcommand{\mcm@tfit}{%
+  \mcm@tpc=100\relax
+  \mcm@tbuild
+  \@mcmTitleFittrue
+  \loop\if@mcmTitleFit
+    \ifdim\mcm@tboxh{\mcmTitleBlockBox}>\mcmTitleAvail
+      \ifnum\mcm@tpc>\mcmTitleMinScale\relax
+        \advance\mcm@tpc by -4\relax \mcm@tbuild
+      \else \@mcmTitleFitfalse \fi
+    \else \@mcmTitleFitfalse \fi
+  \repeat
+  \ifnum\mcm@tpc=100\relax
+    \@mcmTitleFittrue
+    \loop\if@mcmTitleFit
+      \ifdim\mcm@tboxh{\mcmTitleBlockBox}<\dimexpr\mcmTitleAvail*\mcmTitleFillScale/100\relax
+        \ifnum\mcm@tpc<\mcmTitleMaxScale\relax
+          \advance\mcm@tpc by 4\relax \mcm@tbuild
+        \else \@mcmTitleFitfalse \fi
+      \else \@mcmTitleFitfalse \fi
+    \repeat
+    % A growth step may overshoot the room; walk back until it fits again.
+    \@mcmTitleFittrue
+    \loop\if@mcmTitleFit
+      \ifdim\mcm@tboxh{\mcmTitleBlockBox}>\mcmTitleAvail
+        \advance\mcm@tpc by -4\relax \mcm@tbuild
+      \else \@mcmTitleFitfalse \fi
+    \repeat
+  \fi}
+
+\setbeamertemplate{title page}{%
+  \global\@mcmtitlepagetrue
+  \sbox{\mcmTitleGraphicBox}{\inserttitlegraphic}%
+  \setlength{\mcmLogoW}{\wd\mcmTitleGraphicBox}%
+  \setlength{\mcmLogoH}{\ht\mcmTitleGraphicBox}%
+  \addtolength{\mcmLogoH}{\dp\mcmTitleGraphicBox}%
+  \ifdim\mcmLogoW>0pt \@mcmhaslogotrue\else\@mcmhaslogofalse\fi
+  %
+  % Background and footer strip
+  \begin{tikzpicture}[remember picture, overlay]
+    \fill[mcmPrimary]
+      (current page.south west) rectangle (current page.north east);
+    \fill[mcmBg]
+      (current page.south west)
+      rectangle ([yshift=\mcmFooterHeight]current page.south east);
+    \draw[line width=0.3pt, color=mcmPrimaryDark]
+      ([yshift=\mcmFooterHeight]current page.south west) --
+      ([yshift=\mcmFooterHeight]current page.south east);
+  \end{tikzpicture}%
+  %
+  % Scan lines and logo, centred in the footer strip.
+  % Right segments are always 0.75cm long (ending 0.3cm from the right edge).
+  % The gap width adapts to the logo; the logo is centred within the gap.
+  % Both gap edges use cosine-modulated rounding for an organic shape.
+  \if@mcmhaslogo
+    \begin{tikzpicture}[remember picture, overlay]
+      \pgfmathsetlengthmacro{\rightfixed}{\paperwidth - 1.05cm}
+      \pgfmathsetlengthmacro{\logocx}{\rightfixed - 0.5\mcmLogoW}
+      % Place logo
+      \node[anchor=center] (mcmlogo)
+        at ([xshift=\logocx,
+             yshift=0.5\mcmFooterHeight + \mcmLogoVOffset]current page.south west)
+        {\usebox{\mcmTitleGraphicBox}};
+      % Draw scan lines
+      \foreach \i in {0,...,6}{%
+        \pgfmathsetmacro{\imid}{3}%
+        \pgfmathsetlengthmacro{\ysh}{%
+          0.5\mcmFooterHeight + (\i - \imid) * \mcmLineSpacing}
+        \pgfmathsetmacro{\thet}{(\i - \imid) * 3.14159 / 6}
+        \pgfmathsetmacro{\cf}{abs(cos(\thet r))}
+        \pgfmathsetlengthmacro{\xm}{0.25cm * (0.4 + 0.8 * \cf)}
+        % Left segment
+        \pgfmathsetlengthmacro{\leftend}{\logocx - 0.5\mcmLogoW - \xm}
+        \draw[line width=0.5pt, color=mcmScanLine]
+          ([xshift=0.3cm, yshift=\ysh]current page.south west)
+            -- ([xshift=\leftend, yshift=\ysh]current page.south west);
+        % Right segment
+        \pgfmathsetlengthmacro{\rightstart}{\logocx + 0.5\mcmLogoW + \xm}
+        \draw[line width=0.5pt, color=mcmScanLine]
+          ([xshift=\rightstart, yshift=\ysh]current page.south west)
+            -- ([xshift=-0.3cm, yshift=\ysh]current page.south east);
+      }
+    \end{tikzpicture}%
+  \else
+    \begin{tikzpicture}[remember picture, overlay]
+      \foreach \i in {0,...,6}{%
+        \pgfmathsetmacro{\imid}{3}%
+        \pgfmathsetlengthmacro{\ysh}{%
+          0.5\mcmFooterHeight + (\i - \imid) * \mcmLineSpacing}
+        \draw[line width=0.5pt, color=mcmScanLine]
+          ([xshift=0.3cm, yshift=\ysh]current page.south west)
+            -- ([xshift=-0.3cm, yshift=\ysh]current page.south east);
+      }
+    \end{tikzpicture}%
+  \fi
+  %
+  % Date: pinned just above the footer strip, at its nominal size (it is
+  % small enough already), and its height is reserved before the main block
+  % is fitted so the two can never collide.
+  \global\@mcmhasdatefalse
+  \sbox{\mcmTitleDateBox}{%
+    \begin{minipage}{\mcmTitleBlockWidth}\raggedleft
+      \mcm@tifny{\insertdate}{%
+        \global\@mcmhasdatetrue
+        {\usebeamerfont{date}\fontsize{\the\mcmDateFS}{1.35\mcmDateFS}\selectfont
+         \color{mcmPrimaryFg}\mcmTitleMetaFormat{\insertdate}\par}}%
+    \end{minipage}}%
+  %
+  % Room available to the title block, and the y of its floor.
+  \setlength{\mcmTitleFloorH}{\mcmFooterHeight}%
+  \ifdim\mcmTitleFloorH<\mcmTitleStripRef
+    \setlength{\mcmTitleFloorH}{\mcmTitleStripRef}%
+  \fi
+  \setlength{\mcmTitleBase}{\dimexpr\mcmTitleFloorH+\mcmTitleFooterGap\relax}%
+  \if@mcmhasdate
+    \addtolength{\mcmTitleBase}{\dimexpr\mcm@tboxh{\mcmTitleDateBox}
+                                       +\mcmTitleDateSep\relax}%
+  \fi
+  \setlength{\mcmTitleAvail}{\dimexpr\paperheight-\mcmTitleTopMargin
+                                    -\mcmTitleBase\relax}%
+  \mcm@tfit
+  %
+  % Placement.  The mass -- the block, its gap to the date, and the date -- is
+  % centred in the empty area between the top edge and the strip, so a page
+  % carries the same amount of air above the title as below the date.  (Sizing
+  % and placement are separate: \mcmTitleTopMargin above bounds how *much*
+  % room the mass may take, this decides where that mass sits.  Before, the
+  % date was pinned to the strip and only the block was centred above it,
+  % which on a dense page left roughly three times more air at the top than
+  % under the date.)
+  \setlength{\mcmTitleMass}{\mcm@tboxh{\mcmTitleBlockBox}}%
+  \if@mcmhasdate
+    \addtolength{\mcmTitleMass}{\dimexpr\mcm@tboxh{\mcmTitleDateBox}
+                                       +\mcmTitleDateSep\relax}%
+  \fi
+  % Centred on the strip that is actually drawn (\mcmFooterHeight), not on the
+  % reference height the *sizing* uses: the air must read equal above and below,
+  % and the eye measures it to the strip it can see.  A shorter strip therefore
+  % lowers the mass by half the difference -- but never resizes it, which is
+  % what \mcmTitleStripRef is there to guarantee.
+  \setlength{\mcmTitleAir}{\dimexpr0.5\paperheight-0.5\mcmFooterHeight
+                                  -0.5\mcmTitleMass\relax}%
+  \ifdim\mcmTitleAir<\mcmTitleTopMin
+    \setlength{\mcmTitleAir}{\mcmTitleTopMin}%
+  \fi
+  \setlength{\mcmTitleTop}{\dimexpr\paperheight-\mcmTitleAir\relax}%
+  \begin{tikzpicture}[remember picture, overlay]
+    \node[anchor=north east, inner sep=0pt]
+      at ([xshift=-\mcmTitleRightMargin, yshift=\mcmTitleTop]current page.south east)
+      {\usebox{\mcmTitleBlockBox}};
+    % The date travels with the block, \mcmTitleDateSep below it.
+    \if@mcmhasdate
+      \node[anchor=north east, inner sep=0pt]
+        at ([xshift=-\mcmTitleRightMargin,
+             yshift=\dimexpr\mcmTitleTop-\mcm@tboxh{\mcmTitleBlockBox}
+                            -\mcmTitleDateSep\relax]current page.south east)
+        {\usebox{\mcmTitleDateBox}};
+    \fi
+  \end{tikzpicture}%
+}
+
+\endinput

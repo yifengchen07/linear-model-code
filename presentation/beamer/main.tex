@@ -137,6 +137,7 @@
   基于\cite{alain_2018_understand}的思想，冻结大模型，用某层隐状态 $h$ 训练线性探针$s(h)=w^\top h+b.$
   
   若它能在测试集上有效区分类别，就说明该层包含可线性读出的类别信息。
+  \footerNote[1]{实际上并不是直接拿隐状态h，而是将其PCA降维后得到一个相对低维的向量然后训练一个logistic回归并加上L2正则项}
 \end{block}
     \end{column}
   \end{columns}
@@ -197,8 +198,11 @@
   \src{原始维数为3584，dev H/T共308条。$\nu=n_H+n_T-2$，$n_{\mathrm{eff}}^{-1}=n_H^{-1}+n_T^{-1}$；上式要求 $d<\nu-1$。推导见\cite{internal2}。}
 \end{frame}
 
-% 正文 04
+% 5,6,7页想要说正态假设下的Fisher距离是如何纠偏并检验是否有可区分信号的，
+%但是发现真实状态偏离正态分布，偏离多少（看看成员4有没有更细致的偏离多少的结果）
+%并借此讲为什么不能用fisher距离，进而引出AUROC的线性探针方法
 \begin{frame}[t]{真实隐状态偏离高斯参考}
+  
   \begin{columns}[c,onlytextwidth]
     \begin{column}{0.64\textwidth}
       \centering

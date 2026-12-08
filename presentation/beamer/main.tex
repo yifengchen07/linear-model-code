@@ -15,6 +15,7 @@
   maxcitenames=1,
   mincitenames=1,
 ]{biblatex}
+\usepackage{tabularx}
 \AtEveryBibitem{%
   \clearfield{note}%
   \clearfield{addendum}%
@@ -24,7 +25,7 @@
   \clearfield{annotation}%
   \clearfield{howpublished}%
 }
-\addbibresource{references.bib}
+\addbibresource{/Users/chan/Desktop/大学科研/线性模型的本基子课题/public-code/linear-model-code/presentation/beamer/references.bib}
 \newcommand{\upcite}[1]{\textsuperscript{\cite{#1}}}
 
 \newcommand{\footerNote}[2][]{%
@@ -76,25 +77,38 @@
   \note{研究对象是冻结的多模态大模型。我们先检查表示能否支持更好的线性读取，再修改表示并观察原模型响应。所有数据图都来自已经核验的实验记录。}
 \end{frame}
 
-\begin{frame}{研究如何展开}
-  \begin{enumerate}
-    \item 从模型的两类错误出发，确定怎样衡量表示中的信号
-    \item 检查外部线性探针能否获得更好的 H/T 排序
-    \item 固定方向与强度，检验加法和擦除对原输出的影响
-    \item 用样本响应与配对计分解释两种操作的结果
-  \end{enumerate}
-  \par\bigskip
-  \point{贯穿的问题：读得出的方向，怎样与原模型的判断相联系？}
-\end{frame}
+
 
 \section{研究问题与指标选择}
 
+\begin{frame}
+  \frametitle{我们的研究问题是什么}
+  
+  \begin{columns}
+    \begin{column}{0.32\textwidth}
+      \small
+      中文社交媒体中，表情包大量传播，其中良莠不齐，但是人工难以审核大批量的表情包，需要借助机器学习算法去识别他是否有害。
+
+      但是这个问题的困难点在于，有一些表情包的有害性\alert{并不是显性有害，而是依赖于一定的文化语境}。
+      因此，我们用在大量中文语料训练好的Qwen2.5-VL-7B并在该任务上完成LoRA微调的模型作为分析对象。
+    \end{column}
+    \begin{column}{0.66\textwidth}
+      \centering
+    \setlength{\tabcolsep}{2pt}
+    \begin{tabular}{ccc}
+        \includegraphics[width=0.30\linewidth]{meme1.jpg} &
+        \includegraphics[width=0.30\linewidth]{meme2.png} &
+        \includegraphics[width=0.30\linewidth]{meme3.png} 
+    \end{tabular}
+    \end{column}
+  \end{columns}
+  \footerNote{数据集来自\cite{lu_towards_2024}的ToxiCN\_MM}
+\end{frame}
+
 % 正文 01
-\begin{frame}[t]{模型为什么容易漏判 H、误判 T？}
-  \framesubtitle{任务：输入中文表情包的图片与文字，判断有害或无害}
+\begin{frame}[t]{那现有模型有什么问题，可能是什么原因？}
   \small
-  数据为 ToxiCN\_MM，研究对象为 LoRA 微调后的 Qwen2.5-VL-7B。
-  \par\medskip
+
   \begin{columns}[T,onlytextwidth]
     \begin{column}{0.53\textwidth}
       \begin{block}{真实标签与词面触发交叉分组}
@@ -109,43 +123,46 @@
         \end{tabular}
       \end{block}
       \par\medskip
-      H 的词面线索不明显，T 的词面线索容易触发有害判断。
+      H 的词面不明显有害但实际有害，T 的词面存在有害倾向但是实际表情包无害。
       \point{H 漏判率 34.8\%，T 误判率 41.1\%。}
     \end{column}
     \begin{column}{0.42\textwidth}
-      \gapfigure{待补：两条真实错误样例}{3.6cm}{一条漏判 H、一条误判 T\\
-        放原图、样本 ID、真实标签与原输出评分\\[3pt]
-        须与逐样本实验记录对应}
+      \begin{block}{可能是什么原因}
+        \begin{itemize}
+          \item 大模型中的隐藏表示缺乏区分的信息
+          \item 表示中存在区分的信息，但是现有模型没用上
+        \end{itemize}
+      \end{block}
+      \begin{block}{什么叫可区分的信息}
+  基于\cite{alain_2018_understand}的思想，冻结大模型，用某层隐状态 $h$ 训练线性探针$s(h)=w^\top h+b.$
+  
+  若它能在测试集上有效区分类别，就说明该层包含可线性读出的类别信息。
+\end{block}
     \end{column}
   \end{columns}
-  \src{词面触发由文字基线定义。错误率来自第二批固定模型的 test 结果；这里研究词面线索与标签冲突的 H/T。模型资料见\cite{qwenmodel}。}
   \note{先解释任务与分组。H与T不是简单按真实标签分组，而是真实标签与词面基线交叉得到的困难样本。单看最终输出不能确定错误发生在哪一环节。}
 \end{frame}
 
 % 正文 02
-\begin{frame}[t]{表示不足，还是读出不足？}
+\begin{frame}[t]{什么叫线性探针能有效区分类别}
   \small
-  最终预测不好，可能因为表示缺少区分依据，也可能因为当前读出未充分利用已有依据。
-  \begin{block}{用线性探针检查表示}
-    冻结大模型，在某层隐状态 $h$ 上训练新的线性评分器
-    \[
-      s(h)=w^\top h+b.
-    \]
-    检查标签信息能否被外部读取。
-  \end{block}
-  \par\medskip
-  \centering
-  \begin{tabular}{@{}lp{8.7cm}@{}}
+  \begin{columns}
+    \begin{column}{0.65\textwidth}
+    \begin{tabularx}{\linewidth}{@{}lX@{}}
     \toprule
     观察指标 & 衡量什么\\
     \midrule
     Fisher 距离 $J$ & 两组均值相对于组内波动的分离\\
     线性评分 AUROC & 沿某个方向把 H 排在 T 前面的能力\\
     \bottomrule
-  \end{tabular}
-  \par\raggedright
-  \point{先明确两种指标的关系，再选择主要证据。}
-  \src{$J$ 是分组统计量。这里的探针实验包括训练线性评分器，以及评价其在留出样本上的表现。探针解释与对照见\cite{hewitt2019}。}
+  \end{tabularx}
+  \end{column}
+ \begin{column}{0.3\textwidth}
+  
+ \end{column}
+  \end{columns}
+  \gapfigure{线性探针在大模型中的架构图}{0.5\textwidth}{xxxx}
+
 \end{frame}
 
 % 正文 03
@@ -588,7 +605,7 @@
   \setlength{\bibitemsep}{1pt}
   \ltjdefcharrange{100}{"2013}
   \ltjsetparameter{jacharrange={-100}}
-  \printbibliography[heading=none,keyword=background]
+  \printbibliography[heading=none]
 \end{frame}
 
 \begin{frame}{参考文献（续）}
@@ -596,7 +613,7 @@
   \setlength{\bibitemsep}{1pt}
   \ltjdefcharrange{100}{"2013}
   \ltjsetparameter{jacharrange={-100}}
-  \printbibliography[heading=none,keyword=statistics]
+  \printbibliography[heading=none]
 \end{frame}
 
 {\setbeamercolor{normal text}{fg=mcmPrimaryFg,bg=mcmAlert!70}

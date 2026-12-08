@@ -259,15 +259,7 @@
     bootstrap & 从留出样本重抽样，计算置信下界\\
     \bottomrule
   \end{tabular}
-  \[
-    \mathrm{AUROC}
-    =\Pr(s_H>s_T)+\tfrac12\Pr(s_H=s_T).
-  \]
-  \raggedright
-  \point{留出下界高于0.5，为可推广线性方向的存在提供正面证据。}
-  \par\medskip
-  $J$ 与置换检验保留为分组差异的补充。未检出也可能来自样本不足或学习方法不合适，不能反推没有信息。
-  \src{第一批主分析使用无标签dev+test特征拟合预处理，并用dev-only流程作敏感性核验。第二批采用更严格的测试隔离。bootstrap方法见\cite{efron1979}。}
+\gapfigure{画图，把上面的画成一个流程示意图}{0.3\textwidth}{xxx}
 \end{frame}
 
 \section{表示中的线性读取}
@@ -277,14 +269,23 @@
   \centering
   \includegraphics[width=\textwidth,height=0.55\textheight,keepaspectratio]{03_probes.pdf}
   \small
-  \begin{tabular}{@{}ccc@{}}
-    \toprule
-    直接探针 AUROC & 近似调整后单侧下界 & dev-only 核验\\
-    \midrule
-    0.610至0.697 & 28项中最低为0.533 & 主要结论保留\\
-    \bottomrule
-  \end{tabular}
-  \src{28设置为2模型、7层、2维数。线段下端为近似Bonferroni单侧下界；第一批主分析预处理拟合于无标签dev+test。}
+  \begin{columns}
+    \begin{column}{0.4\textwidth}
+      \begin{tabular}{@{}cc@{}}
+        
+        \toprule
+        直接探针 AUROC & 近似调整后单侧下界 \\
+        \midrule
+        0.610至0.697 & 28项中最低为0.533 \\
+        \bottomrule
+      \end{tabular}
+    \end{column}
+    \begin{column}{0.5\textwidth}
+      AUROC显著大于完全随机猜测时的0.5，说明表示存在可区分的信息
+    \end{column}
+  \end{columns}
+  
+  \src{28设置为2模型、7层、2维数。线段下端为近似Bonferroni单侧下界}
 \end{frame}
 
 % 正文 08
@@ -296,6 +297,11 @@
   \point{28项点估计全部更高，25项逐项95\%区间高于零。}
   \src{差值为直接探针减池化探针，使用相同表示与测试样本的配对bootstrap。池化探针仍是外部评分器，并非Qwen原输出。}
 \end{frame}
+
+%三页回答的是不同问题：
+% 第9页：有没有？ 直接探针优于0.5，说明隐状态包含可线性读出的 H/T 信息。
+% 第10页：怎样读得更好？ 比较两种探针，说明针对 H/T 训练，比四组混合训练获得更好的 H/T 排序。
+% 第11页：原输出体现得充分吗？ 直接探针优于原输出评分，说明当前表示支持更好的外部读取。
 
 % 正文 09
 \begin{frame}[t]{直接探针也能超过原模型输出}

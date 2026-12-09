@@ -688,45 +688,44 @@
   未形成针对两类错误的差异化纠错。}
 \end{frame}
 
-\begin{frame}[t]{为什么探针方向不自动成为纠错方向}
+\begin{frame}[t]{训练目标与干预后的纠错目标存在缺口}
   \small
-  记探针评分为 \(s(h)=w^\top h+b\)，
-  原模型最终有害评分为 \(m(h)\)。
 
-  \medskip
   \begin{columns}[T,onlytextwidth]
-    \begin{column}{0.47\textwidth}
-      \begin{block}{探针学习：如何区分已有表示}
-        训练 \(w\)，让 H 的探针评分高于 T。
-        \[
-          s(h_H)>s(h_T)
-        \]
-        \(w\) 描述哪些特征有助于分类。
+    \begin{column}{0.48\textwidth}
+      \begin{block}{原模型训练}
+        在正常前向产生的隐藏状态上，
+        学习输出正确标签。
+
+        \medskip
+        优化的是\textbf{正常状态下的预测效果}。
       \end{block}
     \end{column}
 
-    \begin{column}{0.49\textwidth}
-      \begin{block}{原模型响应：修改怎样影响输出}
-        沿探针方向 \(u\) 增加小幅扰动：
-        \[
-          \Delta m
-          \approx \varepsilon\,\nabla_h m(h)^\top u.
-        \]
-        响应由后续网络的输出梯度决定。
+    \begin{column}{0.48\textwidth}
+      \begin{block}{探针训练}
+        利用已有隐藏状态学习线性评分，
+        使 H 排在 T 前面。
+
+        \medskip
+        优化的是\textbf{已有状态的读取效果}。
       \end{block}
     \end{column}
   \end{columns}
 
   \medskip
-  \begin{block}{针对原错误样本，纠错需要什么？}
-    H 漏判需要 \(\Delta m>0\)，
-    T 误判需要 \(\Delta m<0\)。
-    这要求同一方向经过后续网络后，
-    对两类样本产生不同符号的响应。
+  \begin{block}{干预要求的是：修改状态后，原模型判断得到改善}
+    \[
+      h'=h+\alpha\sigma_u u
+      \quad\longrightarrow\quad
+      m(h')
+    \]
+    探针方向没有根据 \(m(h')\) 的纠错效果学习，
+    原模型也没有针对这种状态修改进行适应。
   \end{block}
 
-  \point{探针训练优化的是分类评分，
-    而不是干预后原模型的纠错效果。}
+  \point{干预后的纠错效果没有被直接优化，
+    因此读取优势未必转化为操控收益。}
 \end{frame}
 
 \section{擦除机制与研究结论}
@@ -754,16 +753,41 @@
     \end{column}
   \end{columns}
   \point{这些坐标差异，是否对应原模型的实际评分响应？}
-  \src{从原始隐状态复算H/T方向坐标。阶梯线为经验分布，彩色竖点线为组均值，灰色竖虚线为共同中心$q=0$。}
+  \footerNote{曲线为H/T方向坐标的核密度估计，
+  彩色竖点线为组均值，
+  灰色竖虚线为共同中心$q=0$。}
 \end{frame}
 
 % 正文 19
-\begin{frame}[t]{原坐标越正，擦除后的评分下降越多}
-  \centering
-  \includegraphics[width=0.88\textwidth,height=0.66\textheight,keepaspectratio]{10_erasure_response.pdf}
+\begin{frame}[c]{原有方向分量与擦除后的评分变化密切相关}
   \small
-  \point{移除原有正向分量，通常伴随有害评分下降。}
-  \src{全test共2400条，拟合斜率约$-0.0161$、$R^2$约0.807。坐标来自历史隐状态，响应来自干预前向；$R^2$不是被擦除的信息比例。}
+  \begin{columns}[c,onlytextwidth]
+    \begin{column}{0.64\textwidth}
+      \centering
+      \includegraphics[
+        width=\linewidth,
+        height=0.62\textheight,
+        keepaspectratio
+      ]{10_erasure_response.pdf}
+    \end{column}
+
+    \begin{column}{0.33\textwidth}
+      \point{原坐标越大，擦除后有害评分下降越多。}
+
+      \medskip
+      该方向上的原有分量，
+      确实会影响原模型输出。
+
+      \bigskip
+      H 的原坐标整体更偏正，
+      擦除更易削弱其评分优势，
+      为 H/T 排序损失提供了解释。
+    \end{column}
+  \end{columns}
+
+  \footerNote{全test共2400条。
+    线性拟合斜率约为$-0.0161$，$R^2=0.807$：
+    原坐标与评分变化的线性关系解释了约80.7\%的评分变化方差。}
 \end{frame}
 
 % 正文 20

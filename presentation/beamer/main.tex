@@ -16,6 +16,8 @@
   mincitenames=1,
 ]{biblatex}
 \usepackage{tabularx}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta}
 \AtEveryBibitem{%
   \clearfield{note}%
   \clearfield{addendum}%
@@ -245,6 +247,8 @@
   \src{实际执行的控制注入实验，图示32维结果。读取原notebook保存输出，精度为3位小数。}
 \end{frame}
 
+
+\section{表示中的线性探针}
 % 正文 06
 \begin{frame}[t]{用留出 AUROC 评价学出方向的可读性}
   \small
@@ -262,178 +266,343 @@
 \gapfigure{画图，把上面的画成一个流程示意图}{0.3\textwidth}{xxx}
 \end{frame}
 
-\section{表示中的线性读取}
 
-% 正文 07
-\begin{frame}[t]{真实表示支持可推广的 H/T 线性读取}
-  \centering
-  \includegraphics[width=\textwidth,height=0.55\textheight,keepaspectratio]{03_probes.pdf}
-  \small
-  \begin{columns}
-    \begin{column}{0.4\textwidth}
-      \begin{tabular}{@{}cc@{}}
-        
-        \toprule
-        直接探针 AUROC & 近似调整后单侧下界 \\
-        \midrule
-        0.610至0.697 & 28项中最低为0.533 \\
-        \bottomrule
-      \end{tabular}
-    \end{column}
-    \begin{column}{0.5\textwidth}
-      AUROC显著大于完全随机猜测时的0.5，说明表示存在可区分的信息
-    \end{column}
-  \end{columns}
-  
-  \src{28设置为2模型、7层、2维数。线段下端为近似Bonferroni单侧下界}
-\end{frame}
 
-% 正文 08
-\begin{frame}[t]{针对 H/T 训练，获得更好的 H/T 排序}
-  \framesubtitle{池化探针：四组dev共1440条；直接探针：dev H/T共308条}
-  \centering
-  \includegraphics[width=\textwidth,height=0.64\textheight,keepaspectratio]{04_pool_comparison.pdf}
-  \small
-  \point{28项点估计全部更高，25项逐项95\%区间高于零。}
-  \src{差值为直接探针减池化探针，使用相同表示与测试样本的配对bootstrap。池化探针仍是外部评分器，并非Qwen原输出。}
-\end{frame}
+
 
 %三页回答的是不同问题：
 % 第9页：有没有？ 直接探针优于0.5，说明隐状态包含可线性读出的 H/T 信息。
 % 第10页：怎样读得更好？ 比较两种探针，说明针对 H/T 训练，比四组混合训练获得更好的 H/T 排序。
 % 第11页：原输出体现得充分吗？ 直接探针优于原输出评分，说明当前表示支持更好的外部读取。
 
-% 正文 09
-\begin{frame}[t]{直接探针也能超过原模型输出}
-  \framesubtitle{统一比较第24层、128维、LoRA seed42，采用第二批流程}
-  \begin{columns}[c,onlytextwidth]
-    \begin{column}{0.65\textwidth}
-      \centering
-      \includegraphics[width=\linewidth,height=0.48\textheight,keepaspectratio]{05_readout.pdf}
-    \end{column}
-    \begin{column}{0.30\textwidth}
-      \small
-      \textbf{AUROC 差值}\\[6pt]
-      约 $+0.0360$
-      \par\bigskip
-      配对95\%区间\\[4pt]
-      $[0.0168,\ 0.0552]$
-    \end{column}
-  \end{columns}
-  \par\bigskip
-  \point{当前表示支持比原输出更好的外部线性读取。}
-  \src{原输出采用候选回答“有害减无害”的首token logit差。单个LoRA种子的探索性比较；H/T可读不等于独立于词面的有害语义。}
-\end{frame}
-
-% 正文 10
-\begin{frame}[t]{外部读取更好，原模型怎样使用这个方向？}
+\begin{frame}[t]{真实表示支持存在区分 H/T 的线性类别信号}
   \small
-  第一批训练了一个新的线性评分器。它利用已有隐状态，却绕开了原模型的后续计算。
-  \par\bigskip
-  \centering
-  \begin{tabular}{@{}lp{8.9cm}@{}}
-    \toprule
-    评价对象 & 最终由谁评分\\
-    \midrule
-    外部读取 & 我们在隐状态上训练的新线性评分器\\
-    原模型响应 & 修改隐状态后继续运行的 Qwen 原输出\\
-    \bottomrule
-  \end{tabular}
-  \par\raggedright
-  \par\bigskip
-  \begin{block}{第二批要回答的问题}
-    增加该方向的分量，能否改善原输出？\\[5pt]
-    删除已有分量，是否损害原输出？
-  \end{block}
-  \note{这是两批成果的衔接。第一批的外部读出优势，不能直接说明这个方向在原模型中是否被使用，也不能说明沿方向增加分量是否能纠错。第二批据此保留原模型输出作为评价对象。}
-\end{frame}
+  冻结大模型，用 H/T 样本训练线性探针，
+  检验区分信号能否推广到测试样本。
 
-\section{表示操控实验}
+  \begin{center}
+    \includegraphics[
+      width=\textwidth,
+      height=0.46\textheight,
+      keepaspectratio
+    ]{03_probes.pdf}
+  \end{center}
 
-% 正文 11
-\begin{frame}[t]{在第24个文本解码块修改表示}
-  \begin{columns}[c,onlytextwidth]
-    \begin{column}{0.56\textwidth}
-      \gapfigure{待补：真实前向中的干预位置}{4.2cm}{使用同一条test样本的forward hook记录\\
-        标出解码块24、token索引与张量形状\\
-        保留可对应到样本ID的实际运行记录}
-    \end{column}
-    \begin{column}{0.39\textwidth}
-      \small
-      固定 LoRA seed42，不更新模型权重。
-      \par\bigskip
-      修改文本解码块24的输出，仅作用于最后一个有效 prompt token 的3584维向量。
-      \par\bigskip
-      修改后继续运行剩余网络，评价 Qwen 原输出。
-    \end{column}
-  \end{columns}
-  \point{这里观察原模型对表示修改的响应。}
-\end{frame}
-
-% 正文 12
-\begin{frame}[t]{先选择方向与强度，再固定测试}
-  \small
-  \centering
-  \begin{tabular}{@{}lcl@{}}
-    \toprule
-    阶段 & 样本量 & 用途\\
-    \midrule
-    dev 拟合部分 & 1008 & 拟合候选方向\\
-    dev 验证部分 & 432 & 选择方向与强度\\
-    全部 dev 至 test & 1440至2400 & 重拟合后固定评价\\
-    \bottomrule
-  \end{tabular}
-  \par\raggedright
-  \par\medskip
   \begin{columns}[T,onlytextwidth]
-    \begin{column}{0.64\textwidth}
-      \begin{block}{探针方向}
-        标准化、PCA 128与L2逻辑回归。交叉验证各训练折内重拟合预处理，梯度还原至3584维并单位化。
-      \end{block}
+    \begin{column}{0.48\textwidth}
+      \centering
+      测试 AUROC
+
+      \medskip
+      {\Large \(0.610\text{--}0.697\)}
     \end{column}
-    \begin{column}{0.31\textwidth}
-      \begin{block}{候选与对照}
-        均值差方向\\
-        探针方向\\
-        随机方向对照
-      \end{block}
+    \begin{column}{0.48\textwidth}
+      \centering
+      28 项调整后的单侧下界
+
+      \medskip
+      全部高于 \(0.5\)，最低为 \(0.533\)
     \end{column}
   \end{columns}
-  \point{最终选择探针梯度方向，$\alpha=0.25$。}
-  \src{dev H/T为190/118，test H/T为290/219。拟合与验证划分用于选方案，随后在全部dev重拟合并固定测试。}
+
+  \begin{block}{用全部四组数据去训练探针会更好吗}
+    表示中已有可读取的 H/T 区分信号。
+    如果训练同时覆盖其他两组，H/T 排序会怎样变化？
+  \end{block}
 \end{frame}
+
+
+\begin{frame}[t]{针对 H/T 训练，获得更好的 H/T 排序}
+  \small
+  在相同表示设置下改变探针的训练样本，
+  统一评价测试集上的 H/T AUROC。
+  \begin{columns}
+    \begin{column}{0.3\textwidth}
+      \renewcommand{\arraystretch}{1.12}
+      \tiny
+    \begin{tabular}{@{}lcc@{}}
+      \toprule
+      训练方案 & 训练样本 & 正类 / 负类 \\
+      \midrule
+      池化探针 & 四组，共 1440 条 & \(e,H\) / \(T,n\) \\
+      直接探针 & 仅 H/T，共 308 条 & \(H\) / \(T\) \\
+      \bottomrule
+    \end{tabular}
+    \end{column}
+    \begin{column}{0.65\textwidth}
+      \includegraphics[
+      width=\linewidth,
+      keepaspectratio
+    ]{04_pool_comparison.pdf}
+    \end{column}
+  \end{columns}
+
+  \textbf{直接探针减池化探针：}
+  28 项点估计全部为正，25 项逐项 \(95\%\) 配对区间高于零。
+
+\begin{block}{和原模型输出相比哪个更好一点}
+  针对 H/T 训练的线性探针，
+  能否比原模型输出更好地区分 H 与 T？
+\end{block}
+\end{frame}
+
+
+\begin{frame}[t]{直接探针超过原模型输出}
+  \small
+  将针对 H/T 训练的第24层直接探针，
+  与原模型输出比较。
+
+  \begin{columns}[c,onlytextwidth]
+    \begin{column}{0.60\textwidth}
+      \centering
+      \includegraphics[
+        width=\linewidth,
+        height=0.40\textheight,
+        keepaspectratio
+      ]{05_readout.pdf}
+    \end{column}
+    \begin{column}{0.37\textwidth}
+      \centering
+      H/T AUROC 提升
+
+      \medskip
+      {\Large \(\boldsymbol{+0.0360}\)}
+
+      \bigskip
+      配对 \(95\%\) 区间
+
+      \medskip
+      \([0.0168,\;0.0552]\)
+    \end{column}
+  \end{columns}
+
+  \begin{block}{怎样可能能进一步改善原模型输出呢？}
+    大模型具备在深层学习复杂语义关系的能力。
+    第8层的捷径结果使我们关注更深层的表示，
+    而第24层探针优于原输出，
+    提示其中仍有可以进一步利用的区分信号。
+  \end{block}
+
+  \medskip
+  \textbf{由此尝试：}
+  探针方向在给定数据下学到了区分两类的较好的线性方向，因此想尝试沿探针方向修改隐藏状态，
+  检验增加或擦除其分量，能否改善或削弱原模型的 H/T 区分。
+\end{frame}
+
+\section{表示线性操控实验}
+
+
+\begin{frame}[t]{线性操控是什么}
+  \small
+  固定模型权重，沿探针方向修改隐藏状态，再继续运行原模型。
+
+  \vspace{0.15cm}
+  {\centering
+    \resizebox{!}{0.35\textheight}{
+      \begin{tikzpicture}[
+        >=Stealth,
+        box/.style={
+          draw=black!65,
+          rounded corners=3pt,
+          minimum height=1.1cm,
+          align=center,
+          font=\small
+        },
+        flow/.style={->,thick}
+      ]
+        \node[box,minimum width=1.5cm]
+          (input) at (0,0) {图片与文字};
+
+        \node[box,minimum width=2.1cm]
+          (early) at (2.8,0) {前24个\\文本解码块};
+
+        \node[box,minimum width=2.0cm,fill=black!8]
+          (state) at (5.7,0) {隐藏状态\\\(h\longmapsto h'\)};
+
+        \node[box,minimum width=2.1cm]
+          (later) at (8.6,0) {原模型\\剩余网络};
+
+        \node[box,minimum width=1.7cm]
+          (output) at (11.5,0) {有害 / 无害\\输出评分};
+
+        \node[box,minimum width=2.5cm]
+          (direction) at (5.7,1.9) {探针方向 \(u\)};
+
+        \draw[flow] (input) -- (early);
+        \draw[flow] (early) -- (state);
+        \draw[flow] (state) -- (later);
+        \draw[flow] (later) -- (output);
+        \draw[flow] (direction) --
+          node[right,font=\small]{线性修改} (state);
+      \end{tikzpicture}
+    }
+    \par
+  }
+
+  \vspace{0.15cm}
+  \begin{block}{干预位置}
+    第24个文本解码块输出中，
+    最后一个有效 prompt token 对应的 \(3584\) 维向量。
+  \end{block}
+
+  \point{增加或擦除方向分量，检验原模型的 H/T 区分如何变化。}
+\end{frame}
+
+
+
 
 % 正文 13
-\begin{frame}[t]{加法和擦除改变不同的轴向信息}
+\begin{frame}[t]{沿探针方向增加或擦除分量}
   \small
-  设单位方向为 $u$，共同中心为 $\mu$，方向坐标为 $q=u^\top(h-\mu)$。
-  \par\medskip
+  设单位探针方向为 \(u\)，共同中心为 \(\mu\)，
+  方向坐标为 \(q=u^\top(h-\mu)\)。
+
+  \medskip
   \begin{columns}[T,onlytextwidth]
-    \begin{column}{0.47\textwidth}
-      \begin{block}{加法：统一增加分量}
-        \[
-          h'=h+\alpha\sigma_u u,\qquad
-          q'=q+\alpha\sigma_u.
-        \]
-        各样本沿同一方向移动相同距离，保留原有轴向差异。
-      \end{block}
+    \begin{column}{0.48\textwidth}
+      \textbf{加法：沿 \(u\) 平移}
+      \[
+        \begin{aligned}
+          h'&=h+\alpha\sigma_u u,\\
+          q'&=q+\alpha\sigma_u.
+        \end{aligned}
+      \]
+
+      {\centering
+      \resizebox{0.90\linewidth}{!}{
+        \begin{tikzpicture}[
+          >=Stealth,
+          x=1cm,y=0.75cm,
+          font=\small
+        ]
+          \path[use as bounding box]
+            (-0.2,-0.2) rectangle (4.1,2.5);
+
+          \coordinate (O) at (0.5,0.4);
+          \coordinate (H) at (1.7,1.5);
+          \coordinate (Hp) at (3.1,1.5);
+
+          \draw[->,black!55]
+            (0.2,0.4) -- (3.9,0.4) node[right] {\(u\)};
+          \draw[->,black!55]
+            (0.5,0.15) -- (0.5,2.25)
+            node[above] {\(u^\perp\)};
+
+          \draw[black!55] (O) -- (H);
+          \draw[dashed,black!40] (H) -- (1.7,0.4);
+          \draw[dashed,black!40] (Hp) -- (3.1,0.4);
+
+          \draw[->,very thick] (H) --
+            node[above] {\(\alpha\sigma_u u\)} (Hp);
+
+          \fill (O) circle (1.8pt)
+            node[below left] {\(\mu\)};
+          \fill (H) circle (2.2pt)
+            node[above left] {\(h\)};
+          \fill (Hp) circle (2.2pt)
+            node[above right] {\(h'\)};
+
+          \node[below] at (1.7,0.4) {\(q\)};
+          \node[below] at (3.1,0.4) {\(q'\)};
+        \end{tikzpicture}
+      }\par}
+
+      \medskip
+      所有样本移动相同距离，保留原有轴向差异。
     \end{column}
-    \begin{column}{0.47\textwidth}
-      \begin{block}{擦除：删除已有分量}
-        \[
-          h'=h-uu^\top(h-\mu),\qquad
-          q'=0.
-        \]
-        各样本在这根轴上回到共同中心，删除轴向差异。
-      \end{block}
+
+    \begin{column}{0.48\textwidth}
+      \textbf{擦除：去掉 \(u\) 方向分量}
+      \[
+        \begin{aligned}
+          h'&=h-uu^\top(h-\mu),\\
+          q'&=0.
+        \end{aligned}
+      \]
+
+      {\centering
+      \resizebox{0.90\linewidth}{!}{
+        \begin{tikzpicture}[
+          >=Stealth,
+          x=1cm,y=0.75cm,
+          font=\small
+        ]
+          \path[use as bounding box]
+            (-0.2,-0.2) rectangle (4.1,2.5);
+
+          \coordinate (O) at (0.5,0.4);
+          \coordinate (H) at (2.9,1.5);
+          \coordinate (Hp) at (0.5,1.5);
+
+          \draw[->,black!55]
+            (0.2,0.4) -- (3.9,0.4) node[right] {\(u\)};
+          \draw[->,thick]
+            (0.5,0.15) -- (0.5,2.25)
+            node[above] {\(u^\perp\)};
+
+          \draw[black!55] (O) -- (H);
+          \draw[dashed,black!40] (H) -- (2.9,0.4);
+
+          \draw[->,very thick] (H) --
+            node[above] {\(-qu\)} (Hp);
+
+          \fill (O) circle (1.8pt)
+            node[below left] {\(\mu\)};
+          \fill (H) circle (2.2pt)
+            node[above right] {\(h\)};
+          \fill (Hp) circle (2.2pt)
+            node[above left] {\(h'\)};
+
+          \node[below] at (2.9,0.4) {\(q\)};
+          \node[left] at (0.5,1.0) {\(q'=0\)};
+        \end{tikzpicture}
+      }\par}
+
+      \medskip
+      投影到经过 \(\mu\)、垂直于 \(u\) 的超平面。
     \end{column}
   \end{columns}
-  \gapfigure{待补：同一样本干预前后的实测方向坐标}{1.1cm}{需要forward hook导出的配对坐标；不能将历史坐标代入公式，冒充干预后的实测结果}
-  \src{$\mu$为四组dev均值，$\sigma_u$为dev方向坐标标准差。以上公式给出操作定义。加法与投影背景见\cite{turner2023,ravfogel2020}；本实验采用单方向投影。}
+
+  \medskip
+  {\footnotesize
+    \(\sigma_u\) 为方向坐标的标准差，
+    \(\alpha\) 控制加法强度。
+  }
+
+  \src{相关背景：激活加法\cite{turner2023}；
+    零空间投影\cite{ravfogel2020}。
+    本实验采用探针方向的加法与单方向投影擦除。}
+\end{frame}
+
+\begin{frame}[t]{干预强度的选择}
+  \small
+
+  \begin{block}{根据验证集表现选择}
+    先用 dev 拟合部分得到探针方向，
+    再在 dev 验证部分比较不同加法强度下
+    原模型的 H/T AUROC，最终选定 \(\alpha=0.25\)。
+  \end{block}
+
+  \medskip
+  \[
+    h'=h+0.25\,\sigma_u u
+  \]
+
+  \begin{center}
+    每个样本沿探针方向移动
+    \textbf{四分之一个方向坐标标准差}。
+  \end{center}
+
+  \medskip
+  \begin{block}{用全部 dev 重拟合，再固定测试}
+    用全部 dev 重拟合探针方向，
+    保持选定的相对强度 \(\alpha=0.25\)，
+    在 test 上评价原模型输出的变化。
+  \end{block}
 \end{frame}
 
 % 正文 14
-\begin{frame}[t]{加法无稳定收益，擦除有小幅损失}
+\begin{frame}[c]{加法无稳定收益，擦除有小幅损失}
   \begin{columns}[c,onlytextwidth]
     \begin{column}{0.32\textwidth}
       \small
@@ -456,7 +625,7 @@
   \end{columns}
   \par\bigskip
   \point{为什么增加没有改善，而删除已有差异却造成损失？}
-  \src{配对bootstrap 10000次。擦除95\%区间为$[-0.005983,-0.001575]$，同时区间仍低于零。固定第24层结果。}
+  \footerNote{配对bootstrap 10000次。擦除95\%区间为$[-0.005983,-0.001575]$，同时区间仍低于零。固定第24层结果。}
 \end{frame}
 
 \section{加法为何未能纠错}
@@ -489,7 +658,13 @@
     \end{column}
   \end{columns}
   \point{存在输出响应，却没有稳定的净排序收益。}
-  \src{$290$条H与$219$条T形成$63510$对。每对计分为1、0.5或0，平局变化计半分，因此对数不等于获得或损失的分数。}
+\footerNote{%
+  \parbox[t]{\linewidth}{\raggedright
+    $290$条H与$219$条T形成$63510$对。
+    每对比较有害评分：H高于T记1分，相等记0.5分，H低于T记0分。
+    相比干预前，配对得分上升称为“改善”，下降称为“恶化”，相同称为“不变”。
+  }%
+}
 \end{frame}
 
 % 正文 16
@@ -507,31 +682,51 @@
       \point{\textbf{T 误判：}继续涨分会强化误报。}
     \end{column}
   \end{columns}
-  \src{按原输出零阈值定义错误样本，平均变化是margin变化。AUROC结论仍由全部H/T配对确定。}
+  \medskip
+\textbf{加法使两类原错误样本的平均有害评分都上升：
+  对 H 漏判有利，却强化 T 误报，
+  未形成针对两类错误的差异化纠错。}
 \end{frame}
 
-% 正文 17
-\begin{frame}[t]{读取方向没有自动成为纠错方向}
+\begin{frame}[t]{为什么探针方向不自动成为纠错方向}
   \small
-  \centering
-  \begin{tabular}{@{}lp{9.5cm}@{}}
-    \toprule
-    学习目标 & 需要学会什么\\
-    \midrule
-    线性探针 & 给已有表示打分，使 H 排在 T 前面\\
-    有效操控 & 修改表示，使原模型最终错序得到纠正\\
-    \bottomrule
-  \end{tabular}
-  \par\medskip
-  \[
-    s(h+\alpha\sigma_u u)
-    =s(h)+\underbrace{\alpha\sigma_u w^\top u}_{\text{对所有样本相同}}.
-  \]
-  \raggedright
-  统一加法本身不改变固定探针的排序。原输出能否改善，取决于后续网络是否对不同样本产生适合纠错的响应。
-  \par\bigskip
-  \point{当前方向并未以原模型最终输出的纠错为训练目标。}
-  \src{上述恒等式针对固定线性探针。Qwen后续网络通常非线性，不能据此推出原输出必定不变。}
+  记探针评分为 \(s(h)=w^\top h+b\)，
+  原模型最终有害评分为 \(m(h)\)。
+
+  \medskip
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.47\textwidth}
+      \begin{block}{探针学习：如何区分已有表示}
+        训练 \(w\)，让 H 的探针评分高于 T。
+        \[
+          s(h_H)>s(h_T)
+        \]
+        \(w\) 描述哪些特征有助于分类。
+      \end{block}
+    \end{column}
+
+    \begin{column}{0.49\textwidth}
+      \begin{block}{原模型响应：修改怎样影响输出}
+        沿探针方向 \(u\) 增加小幅扰动：
+        \[
+          \Delta m
+          \approx \varepsilon\,\nabla_h m(h)^\top u.
+        \]
+        响应由后续网络的输出梯度决定。
+      \end{block}
+    \end{column}
+  \end{columns}
+
+  \medskip
+  \begin{block}{针对原错误样本，纠错需要什么？}
+    H 漏判需要 \(\Delta m>0\)，
+    T 误判需要 \(\Delta m<0\)。
+    这要求同一方向经过后续网络后，
+    对两类样本产生不同符号的响应。
+  \end{block}
+
+  \point{探针训练优化的是分类评分，
+    而不是干预后原模型的纠错效果。}
 \end{frame}
 
 \section{擦除机制与研究结论}
@@ -618,13 +813,13 @@
   \printbibliography[heading=none]
 \end{frame}
 
-\begin{frame}{参考文献（续）}
-  \renewcommand*{\bibfont}{\fontsize{8.6}{10}\selectfont}
-  \setlength{\bibitemsep}{1pt}
-  \ltjdefcharrange{100}{"2013}
-  \ltjsetparameter{jacharrange={-100}}
-  \printbibliography[heading=none]
-\end{frame}
+% \begin{frame}{参考文献（续）}
+%   \renewcommand*{\bibfont}{\fontsize{8.6}{10}\selectfont}
+%   \setlength{\bibitemsep}{1pt}
+%   \ltjdefcharrange{100}{"2013}
+%   \ltjsetparameter{jacharrange={-100}}
+%   \printbibliography[heading=none]
+% \end{frame}
 
 {\setbeamercolor{normal text}{fg=mcmPrimaryFg,bg=mcmAlert!70}
 \begin{frame}[plain,noframenumbering]

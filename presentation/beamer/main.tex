@@ -200,117 +200,167 @@
   \src{原始维数为3584，dev H/T共308条。$\nu=n_H+n_T-2$，$n_{\mathrm{eff}}^{-1}=n_H^{-1}+n_T^{-1}$；上式要求 $d<\nu-1$。推导见\cite{internal2}。}
 \end{frame}
 
-% 5,6,7页想要说正态假设下的Fisher距离是如何纠偏并检验是否有可区分信号的，
-%但是发现真实状态偏离正态分布，偏离多少（看看成员4有没有更细致的偏离多少的结果）
-%并借此讲为什么不能用fisher距离，进而引出AUROC的线性探针方法
-\begin{frame}[t]{真实隐状态偏离高斯参考}
-  
-  \begin{columns}[c,onlytextwidth]
-    \begin{column}{0.64\textwidth}
-      \centering
-      \includegraphics[width=\linewidth,height=0.73\textheight,keepaspectratio]{01_qq.pdf}
-    \end{column}
-    \begin{column}{0.31\textwidth}
-      \small
-      \textbf{代表性诊断}\\[5pt]
-      未微调 U，第16层\\
-      T 组，128维
-      \par\bigskip
-      距离平方的99\%分位数约为匹配高斯参考的 \textbf{2.62倍}。
-      \par\bigskip
-      \point{$J$ 到最优 AUROC 的高斯换算，需要真实数据核验。}
-    \end{column}
-  \end{columns}
-  \src{图由原实验保存的分位数重绘。偏离高斯提示理论迁移需要检验，不能单凭此诊断断言每种校正均失效。诊断来源：\cite{internal4}。}
-\end{frame}
-
-% 正文 05
-\begin{frame}[t]{均值相同，仍可能存在可读的排序信号}
-  \begin{columns}[c,onlytextwidth]
-    \begin{column}{0.31\textwidth}
-      \small
-      \textbf{C2：混合位移}\\[5pt]
-      一组以60\%概率移动 $+c$，以40\%概率移动 $-1.5c$。
-      \[
-        0.6c+0.4(-1.5c)=0.
-      \]
-      总体期望位移抵消。
-      \par\medskip
-      3倍标准差时，已知方向 AUROC 为0.597，学习方向为0.500。
-    \end{column}
-    \begin{column}{0.64\textwidth}
-      \centering
-      \includegraphics[width=\linewidth,height=0.65\textheight,keepaspectratio]{02_c2.pdf}
-    \end{column}
-  \end{columns}
-  \point{均值信号不等于排序信号，方向存在也不保证训练方法能找到。}
-  \src{实际执行的控制注入实验，图示32维结果。读取原notebook保存输出，精度为3位小数。}
-\end{frame}
-
-
-\section{表示中的线性探针}
-% 正文 06
-\begin{frame}[t]{用留出 AUROC 评价学出方向的可读性}
+% Fisher 1/3：用高斯模拟区分纠偏估计和差异检验
+\begin{frame}[t]{样本距离偏大，怎样判断有均值差？}
+  \framesubtitle{同协方差高斯模型下的样本推断}
   \small
-  \centering
-  \begin{tabular}{@{}lp{10.1cm}@{}}
-    \toprule
-    环节 & 实际评价过程\\
-    \midrule
-    dev 拟合 & 学习线性评分方向\\
-    规则固定 & 锁定预处理与评分参数\\
-    test 评价 & 计算 H/T 排序表现\\
-    bootstrap & 从留出样本重抽样，计算置信下界\\
-    \bottomrule
-  \end{tabular}
-\gapfigure{画图，把上面的画成一个流程示意图}{0.3\textwidth}{xxx}
-\end{frame}
-
-
-
-
-
-%三页回答的是不同问题：
-% 第9页：有没有？ 直接探针优于0.5，说明隐状态包含可线性读出的 H/T 信息。
-% 第10页：怎样读得更好？ 比较两种探针，说明针对 H/T 训练，比四组混合训练获得更好的 H/T 排序。
-% 第11页：原输出体现得充分吗？ 直接探针优于原输出评分，说明当前表示支持更好的外部读取。
-
-\begin{frame}[t]{真实表示支持存在区分 H/T 的线性类别信号}
-  \small
-  冻结大模型，用 H/T 样本训练线性探针，
-  检验区分信号能否推广到测试样本。
-
-  \begin{center}
-    \includegraphics[
-      width=\textwidth,
-      height=0.46\textheight,
-      keepaspectratio
-    ]{03_probes.pdf}
-  \end{center}
-
+  即使总体均值相同，有限样本里的两组中心也会错开。
+  \par\bigskip
   \begin{columns}[T,onlytextwidth]
     \begin{column}{0.48\textwidth}
-      \centering
-      测试 AUROC
-
-      \medskip
-      {\Large \(0.610\text{--}0.697\)}
+      \begin{block}{纠偏估计均值分离的强度}
+        缩放样本距离，再扣除样本均值带来的噪声项。
+        \par\medskip
+        {\centering
+          \begin{tabular}{@{}c@{\hspace{0.6em}}c@{\hspace{0.6em}}c@{}}
+            纠偏前 & & 纠偏后 \\
+            {\Large\bfseries 2.368} & $\longrightarrow$ &
+              {\Large\bfseries\color{mcmPrimaryDark}0.986}
+          \end{tabular}\par
+          \smallskip
+          64 维高斯模拟的估计均值，真值 $J=1$。\par
+        }
+      \end{block}
     \end{column}
-    \begin{column}{0.48\textwidth}
-      \centering
-      28 项调整后的单侧下界
-
-      \medskip
-      全部高于 \(0.5\)，最低为 \(0.533\)
+    \begin{column}{0.47\textwidth}
+      \begin{block}{检验两组均值是否有差异}
+        将样本距离转成 Hotelling $F$ 统计量，以均值相同的零假设为参照。
+        \par\medskip
+        统计量超过零假设下的右尾临界值时，判为检出均值差异。
+      \end{block}
     \end{column}
   \end{columns}
-
-  \begin{block}{用全部四组数据去训练探针会更好吗}
-    表示中已有可读取的 H/T 区分信号。
-    如果训练同时覆盖其他两组，H/T 排序会怎样变化？
-  \end{block}
+  \note{
+    纠偏回答均值分离有多强，假设检验回答样本给出了多少反对均值相同的证据。
+    在两组独立同协方差高斯样本下，令 $d$ 为分析维数，
+    $\nu=n_H+n_T-2$，$n_{\mathrm{eff}}^{-1}=n_H^{-1}+n_T^{-1}$。
+    $d<\nu-1$ 时，校正估计为
+    $\widehat J_c=\frac{\nu-d-1}{\nu}\widehat J-\frac{d}{n_{\mathrm{eff}}}$。
+    合并样本协方差可逆时，$H_0$ 下
+    $F=\frac{\nu-d+1}{d\nu}n_{\mathrm{eff}}\widehat J\sim F_{d,\nu-d+1}$。
+    $\widehat J$ 的期望是 $\frac{\nu}{\nu-d-1}(J+d/n_{\mathrm{eff}})$，
+    所以先校正逆协方差的放大量，再扣除有限样本的均值噪声。
+    64 维模拟使用 190 条 H 和 118 条 T 的样本量配置，重复 2000 次。
+    实际 dev 的 H/T 共 308 条，原始隐状态有 3584 维，直接在原空间的合并协方差不可逆。
+    接下来检查真实隐状态上的高斯推断是否可靠。
+    \par\medskip
+    备查依据为成员 2《高斯基线、完整证明与实验》第 11 章。
+  }
 \end{frame}
 
+% Fisher 2/3：区分分布偏离和区间的实测校准
+\begin{frame}[t]{真实隐状态偏离高斯基准}
+  \framesubtitle{未微调模型 U，第 16 层，T 组，PCA 128 维}
+  \small
+  \begin{columns}[c,onlytextwidth]
+    \begin{column}{0.59\textwidth}
+      \centering
+      \includegraphics[width=\linewidth,height=0.69\textheight,keepaspectratio]{01_qq.pdf}
+    \end{column}
+    \begin{column}{0.37\textwidth}
+      \begin{block}{上尾更长}
+        距离平方的 99\% 分位约为匹配高斯参考的
+        \alert{\textbf{2.62 倍}}。
+      \end{block}
+      \medskip
+      \begin{block}{实际覆盖低于标称水平}
+        从真实 T 向量池有放回抽样，注入使 $J=4$ 的均值位移。
+        标称 95\% 区间的实际覆盖率约为
+        \alert{\textbf{84.6\%}}。
+      \end{block}
+    \end{column}
+  \end{columns}
+  \note{
+    Q--Q 图的横轴是与诊断流程匹配的高斯参考分位数，纵轴是真实隐状态的距离平方分位数。
+    上尾明显高于参考，说明在这个模型、层和分组下，极端距离比高斯参考更大。
+    在独立的校准实验中，以真实 T 向量池有放回重抽样，分别取 190 和 118 条，
+    沿随机方向加入均值位移使真值为 $J=4$，每格重复 2000 次。
+    固定高斯池重抽样的覆盖率约为 88.6\%，直接从高斯总体抽样约为 94.6\%。
+    覆盖率受分布与有限样本池设计共同影响。高斯推断在真实表示上的适用性需要实测核验。
+    过渡时问，即使均值差估得准，两组中心相同的时候，样本还能不能排出先后？
+    \par\medskip
+    备查依据为成员 4《非高斯诊断与高斯基线研究报告》第 16--19、23--26 页及原 Q--Q 图。
+  }
+\end{frame}
+
+% Fisher 3/3：从均值差的覆盖范围转到真实 H/T 的留出评估
+\begin{frame}[t]{均值相同，线性排序仍可能有效}
+  \framesubtitle{C2 位移实验，未微调 U 模型第 16 层，PCA 32 维}
+  \small
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.46\textwidth}
+      \begin{block}{平均位移在期望上抵消}
+        从同一批 T 向量随机分组，给 A 组沿 PC1 注入位移。
+        位移取 $+c$ 或 $-1.5c$，概率分别为 60\% 和 40\%。
+        \[
+          0.6c+0.4(-1.5c)=0.
+        \]
+      \end{block}
+    \end{column}
+    \begin{column}{0.50\textwidth}
+      \begin{block}{位移尺度为 3 个方向标准差}
+        \centering
+        \begin{tabular}{@{}lr@{}}
+          \toprule
+          评分方向 & AUROC \\
+          \midrule
+          已知的注入方向（PC1） & \textbf{0.597} \\
+          岭回归学习方向（交叉验证） & 0.500 \\
+          \bottomrule
+        \end{tabular}
+      \end{block}
+    \end{column}
+  \end{columns}
+  \bigskip
+  \begin{block}{在真实 H/T 上，学出的评分还能把 H 排在 T 前面吗？}
+    Fisher 距离提供均值分离的证据，高斯换算需要在真实数据上核验。C2 表明，总体均值相同仍可能存在排序信号。
+    因此，在 dev 上拟合并固定线性评分 $s(h)=w^\top h+b$，以留出 test 上的 AUROC 和置信下界评价 H/T 排序。
+  \end{block}
+  \note{
+    C2 的两组均来自 T 向量池。按给定概率注入的位移在总体期望上相抵，每轮样本均值仍会波动。
+    PC1 的分数是已知注入方向的参照。岭回归的分数来自学出的方向和交叉验证。
+    这两个结果说明，有效的排序方向可以在均值相同时存在，实际学出的评分仍需检验。
+    接下来回到真实 H/T，使用 dev 的 H/T 标签训练带 L2 正则的逻辑回归。
+    AUROC 是对 H/T 样本配对计分的平均值。H 得分较高计 1，同分计半。
+    在 test 的 H、T 组内分别做 bootstrap，为固定评分估计置信下界。
+    第一批主分析用无标签 dev+test 特征拟合标准化和 PCA，
+    仅用 dev 拟合预处理的敏感性核验保留了主要结论。
+    \par\medskip
+    备查依据为成员 3《任务 3 U-L16 完整实验》的 C2 保存结果，$c=3$ 个方向标准差的设置。
+  }
+\end{frame}
+
+\section{表示中的线性读取}
+
+% 正文 07
+\begin{frame}[t]{真实表示支持可推广的 H/T 线性读取}
+  \centering
+  \includegraphics[width=\textwidth,height=0.55\textheight,keepaspectratio]{03_probes.pdf}
+  \small
+  \begin{columns}
+    \begin{column}{0.4\textwidth}
+      \begin{tabular}{@{}cc@{}}
+        
+        \toprule
+        直接探针 AUROC & 近似调整后单侧下界 \\
+        \midrule
+        0.610至0.697 & 28项中最低为0.533 \\
+        \bottomrule
+      \end{tabular}
+    \end{column}
+    \begin{column}{0.5\textwidth}
+      28 个设置的下界均高于 $0.5$，表明学出的评分能在留出 test 上区分 H 与 T。
+    \end{column}
+  \end{columns}
+  
+  \src{28设置为2模型、7层、2维数。线段下端为近似Bonferroni单侧下界}
+  \nocite{alain_2018_understand}
+  \note{
+    承接上一页的提问，用留出 test 的 AUROC 及其调整后的单侧下界评价 H/T 排序。
+    接下来比较直接面向 H/T 的探针与四组混合训练的探针。
+    线性探针方法参考 \cite{alain_2018_understand}。
+  }
+\end{frame}
 
 \begin{frame}[t]{针对 H/T 训练，获得更好的 H/T 排序}
   \small

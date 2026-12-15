@@ -478,59 +478,12 @@
 
 
 \begin{frame}[t]{线性操控是什么}
-  \small
+  \fontsize{9pt}{5pt}\selectfont
   固定模型权重，沿探针方向修改隐藏状态，再继续运行原模型。
+\point{增加或擦除方向分量，检验原模型的 H/T 区分如何变化。}
+  \includegraphics[width=\linewidth]{steering.pdf}
 
-  \vspace{0.15cm}
-  {\centering
-    \resizebox{!}{0.35\textheight}{
-      \begin{tikzpicture}[
-        >=Stealth,
-        box/.style={
-          draw=black!65,
-          rounded corners=3pt,
-          minimum height=1.1cm,
-          align=center,
-          font=\small
-        },
-        flow/.style={->,thick}
-      ]
-        \node[box,minimum width=1.5cm]
-          (input) at (0,0) {图片与文字};
-
-        \node[box,minimum width=2.1cm]
-          (early) at (2.8,0) {前24个\\文本解码块};
-
-        \node[box,minimum width=2.0cm,fill=black!8]
-          (state) at (5.7,0) {隐藏状态\\\(h\longmapsto h'\)};
-
-        \node[box,minimum width=2.1cm]
-          (later) at (8.6,0) {原模型\\剩余网络};
-
-        \node[box,minimum width=1.7cm]
-          (output) at (11.5,0) {有害 / 无害\\输出评分};
-
-        \node[box,minimum width=2.5cm]
-          (direction) at (5.7,1.9) {探针方向 \(u\)};
-
-        \draw[flow] (input) -- (early);
-        \draw[flow] (early) -- (state);
-        \draw[flow] (state) -- (later);
-        \draw[flow] (later) -- (output);
-        \draw[flow] (direction) --
-          node[right,font=\small]{线性修改} (state);
-      \end{tikzpicture}
-    }
-    \par
-  }
-
-  \vspace{0.15cm}
-  \begin{block}{干预位置}
-    第24个文本解码块输出中，
-    最后一个有效 prompt token 对应的 \(3584\) 维向量。
-  \end{block}
-
-  \point{增加或擦除方向分量，检验原模型的 H/T 区分如何变化。}
+  
 \end{frame}
 
 

@@ -17,7 +17,7 @@
 ]{biblatex}
 \usepackage{tabularx}
 \usepackage{tikz}
-\usetikzlibrary{arrows.meta}
+\usetikzlibrary{arrows.meta,positioning}
 \AtEveryBibitem{%
   \clearfield{note}%
   \clearfield{addendum}%
@@ -27,7 +27,7 @@
   \clearfield{annotation}%
   \clearfield{howpublished}%
 }
-\addbibresource{/Users/chan/Desktop/大学科研/线性模型的本基子课题/public-code/linear-model-code/presentation/beamer/references.bib}
+\addbibresource{references.bib}
 \newcommand{\upcite}[1]{\textsuperscript{\cite{#1}}}
 
 \newcommand{\footerNote}[2][]{%
@@ -35,7 +35,7 @@
     \node[
       anchor=south west,
       xshift=0.4cm,
-      yshift=0.2cm,
+      yshift=0.68cm,
       font=\tiny,
       text=gray
     ] at (current page.south west)
@@ -111,10 +111,11 @@
 \begin{frame}[t]{那现有模型有什么问题，可能是什么原因？}
   \small
 
-  \begin{columns}[T,onlytextwidth]
+  \begin{columns}[c,onlytextwidth]
     \begin{column}{0.53\textwidth}
       \begin{block}{真实标签与词面触发交叉分组}
         \centering\small
+        \renewcommand{\arraystretch}{1.05}
         \begin{tabular}{@{}lll@{}}
           \toprule
           & 词面触发 & 词面不触发\\
@@ -125,6 +126,7 @@
         \end{tabular}
       \end{block}
       \par\medskip
+      \vspace{-0.40cm}
       H 的词面不明显有害但实际有害，T 的词面存在有害倾向但是实际表情包无害。
       \point{H 漏判率 34.8\%，T 误判率 41.1\%。}
     \end{column}
@@ -135,6 +137,7 @@
           \item 表示中存在区分的信息，但是现有模型没用上
         \end{itemize}
       \end{block}
+      \vspace{-0.35cm}
       \begin{block}{什么叫可区分的信息}
   基于\cite{alain_2018_understand}的思想，冻结大模型，用某层隐状态 $h$ 训练线性探针$s(h)=w^\top h+b.$
   
@@ -149,8 +152,9 @@
 % 正文 02
 \begin{frame}[t]{什么叫线性探针能有效区分类别}
   \tiny
-  \begin{columns}
+  \begin{columns}[T]
     \begin{column}{0.3\textwidth}
+    \vspace*{1.65cm}
     \begin{itemize}
       \item \textbf{马氏距离$J$}：$J=(\mu_1-\mu_2)^T \Sigma^{-1}(\mu_1-\mu_2)$
       \item \textbf{AUROC}： $\mathrm{AUROC}=P(S_+>S_-)+\frac12P(S_+=S_-)$
@@ -165,7 +169,8 @@
   \end{tabularx}
   \end{column}
  \begin{column}{0.75\textwidth}
-  \includegraphics[width=\linewidth]{qwen2.5vl.pdf}
+  \vspace*{-0.44cm}
+  \includegraphics[width=\linewidth,trim=25 0 0 0,clip]{qwen2.5vl.pdf}
  \end{column}
   \end{columns}
   
@@ -254,11 +259,11 @@
     \end{column}
   \end{columns}
 
-  \medskip
+  \vspace{-0.55cm}
   若 $F>F_{1-\alpha}(d,\nu-d+1)$，则拒绝 $H_0$，
   认为两组总体均值存在差异。
 
-  \medskip
+  \smallskip
   \textbf{两种写法得到相同的统计量和 $p$ 值。}
 
   % \src{假设两组样本独立、同协方差高斯，降维变换预先固定，
@@ -271,9 +276,10 @@
   \framesubtitle{未微调模型 U，第16层，T组，PCA 128维}
   \small
 
-  \begin{columns}[c,onlytextwidth]
+  \begin{columns}[T,onlytextwidth]
     \begin{column}{0.59\textwidth}
       \centering
+      \hspace*{-0.7cm}
       \includegraphics[
         width=\linewidth,
         height=0.67\textheight,
@@ -282,6 +288,7 @@
     \end{column}
 
     \begin{column}{0.37\textwidth}
+      \vspace*{0.52cm}
       \begin{block}{真实距离的上尾更长}
         距离平方的99\%分位约为匹配高斯参考的
         \alert{\textbf{2.62倍}}。
@@ -337,6 +344,7 @@
   \end{columns}
 
 
+  \vspace{-0.6cm}
   \begin{block}{回到我们的研究问题}
     我们关心的是：能否从隐状态中学习线性评分，
     在新样本上将 H 排在 T 前面？所以还是用AUROC比较合适
@@ -352,6 +360,7 @@
 
 \begin{frame}[t]{用留出数据评价线性读取}
   \small
+  \vspace*{0.42cm}
   \centering
   \includegraphics[
     width=\textwidth,
@@ -399,6 +408,7 @@
 
 \begin{frame}[t]{针对 H/T 训练，获得更好的 H/T 排序}
   \small
+  \vspace*{0.31cm}
   在相同表示设置下改变探针的训练样本，
   统一评价测试集上的 H/T AUROC。
   \begin{columns}
@@ -479,9 +489,11 @@
 
 \begin{frame}[t]{线性操控是什么}
   \fontsize{9pt}{5pt}\selectfont
+  \vspace*{-0.19cm}
   固定模型权重，沿探针方向修改隐藏状态，再继续运行原模型。
 \point{增加或擦除方向分量，检验原模型的 H/T 区分如何变化。}
-  \includegraphics[width=\linewidth]{steering.pdf}
+  \centering
+  \includegraphics[width=0.96\linewidth]{steering.pdf}
 
   
 \end{frame}
@@ -507,7 +519,7 @@
       \]
 
       {\centering
-      \resizebox{0.90\linewidth}{!}{
+      \resizebox{0.76\linewidth}{!}{
         \begin{tikzpicture}[
           >=Stealth,
           x=1cm,y=0.75cm,
@@ -559,7 +571,7 @@
       \]
 
       {\centering
-      \resizebox{0.90\linewidth}{!}{
+      \resizebox{0.76\linewidth}{!}{
         \begin{tikzpicture}[
           >=Stealth,
           x=1cm,y=0.75cm,
@@ -601,13 +613,13 @@
     \end{column}
   \end{columns}
 
-  \medskip
+  \smallskip
   {\footnotesize
     \(\sigma_u\) 为方向坐标的标准差，
     \(\alpha\) 控制加法强度。
   }
 
-  \src{相关背景：激活加法\cite{turner2023}；
+  \footerNote{相关背景：激活加法\cite{turner2023}；
     零空间投影\cite{ravfogel2020}。
     本实验采用探针方向的加法与单方向投影擦除。}
 \end{frame}
@@ -637,6 +649,25 @@
     保持选定的相对强度 \(\alpha=0.25\)，
     在 test 上评价原模型输出的变化。
   \end{block}
+
+  \medskip
+  \begin{center}
+  \resizebox{0.96\linewidth}{!}{%
+  \begin{tikzpicture}[
+    >=Stealth,
+    box/.style={draw=black!65, rounded corners=3pt, minimum height=1.05cm,
+      align=center, font=\small, inner sep=5pt},
+    flow/.style={->, thick}
+  ]
+    \node[box] (s1) {dev 拆成拟合部分 / 验证部分};
+    \node[box, right=0.9cm of s1] (s2) {在验证部分比较不同加法强度\\选定 $\alpha=0.25$};
+    \node[box, right=0.9cm of s2] (s3) {用全部 dev 重拟合探针方向};
+    \node[box, right=0.9cm of s3] (s4) {在 test 上评价原模型输出变化};
+    \draw[flow] (s1) -- (s2);
+    \draw[flow] (s2) -- (s3);
+    \draw[flow] (s3) -- (s4);
+  \end{tikzpicture}}
+  \end{center}
 \end{frame}
 
 % 正文 14
@@ -662,6 +693,7 @@
     \end{column}
   \end{columns}
   \par\bigskip
+  \vspace{0.16cm}
   \point{为什么增加没有改善，而删除已有差异却造成损失？}
   \footerNote{配对bootstrap 10000次。擦除95\%区间为$[-0.005983,-0.001575]$，同时区间仍低于零。固定第24层结果。}
 \end{frame}
@@ -898,8 +930,9 @@
 \appendix
 \section{补充材料}
 
-\begin{frame}[t]{附录：同层比较与预处理口径}
+\begin{frame}[c]{附录：同层比较与预处理口径}
   \small
+  \vspace*{0.36cm}
   \centering
   \begin{tabular}{@{}lrl@{}}
     \toprule
@@ -918,8 +951,9 @@
   \point{正式汇报中，重叠结果优先采用第二批。}
 \end{frame}
 
-\begin{frame}[t]{附录：统计口径与证据来源}
+\begin{frame}[c]{附录：统计口径与证据来源}
   \small
+  \vspace*{0.42cm}
   \begin{tabular}{@{}lp{9.4cm}@{}}
     \toprule
     证据 & 原始记录\\

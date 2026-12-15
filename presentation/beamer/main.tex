@@ -829,72 +829,90 @@
 \end{frame}
 
 % 正文 19
-\begin{frame}[c]{原有方向分量与擦除后的评分变化密切相关}
+\begin{frame}[c]{原有方向分量与擦除响应呈明显负相关}
   \small
   \begin{columns}[c,onlytextwidth]
     \begin{column}{0.64\textwidth}
       \centering
       \includegraphics[
         width=\linewidth,
-        height=0.62\textheight,
+        height=0.65\textheight,
         keepaspectratio
       ]{10_erasure_response.pdf}
     \end{column}
 
     \begin{column}{0.33\textwidth}
-      \point{原坐标越大，擦除后有害评分下降越多。}
-
-      \medskip
-      该方向上的原有分量，
-      确实会影响原模型输出。
+      \point{原坐标越大，擦除后的评分变化越偏负。}
 
       \bigskip
-      H 的原坐标整体更偏正，
-      擦除更易削弱其评分优势，
-      为 H/T 排序损失提供了解释。
+      线性拟合 $R^2=0.807$，
+      原坐标与评分变化的线性关系
+      解释了约80.7\%的评分变化方差。
+
+      \bigskip
+      擦除后的输出响应具有明显的样本差异，
+      与样本在该方向上的原有分量密切相关。
     \end{column}
   \end{columns}
 
   \footerNote{全test共2400条。
-    线性拟合斜率约为$-0.0161$，$R^2=0.807$：
-    原坐标与评分变化的线性关系解释了约80.7\%的评分变化方差。}
+    横轴为擦除前的方向坐标，纵轴为擦除后的评分变化；
+    线性拟合斜率约为$-0.0161$。}
 \end{frame}
 
-% 正文 20
-\begin{frame}[t]{几何位置与输出响应共同解释排序损失}
+
+\begin{frame}[t]{不均匀降分进一步造成 H/T 排序净损失}
   \small
-  H 的原坐标更偏正，擦除后平均降分更多，部分原本正确的 H/T 排序因此受损。
+  H 擦除后平均降分更多，但 AUROC 是否下降，
+  还要看各个 H/T 配对的相对次序如何改变。
   \par\medskip
+
   \centering
-  \includegraphics[width=\textwidth,height=0.48\textheight,keepaspectratio]{11_erasure_mechanism.pdf}
+  \includegraphics[
+    width=\textwidth,
+    height=0.50\textheight,
+    keepaspectratio
+  ]{11_erasure_mechanism.pdf}
+
   \[
-    \Delta\mathrm{AUROC}=\frac{-237}{63510}\approx-0.003732.
+    \Delta\mathrm{AUROC}
+    =\frac{\text{改善所得}-\text{恶化损失}}{n_Hn_T}
+    =\frac{221-458}{290\times219}
+    \approx-0.003732.
   \]
-  \point{该方向与原模型已有的一部分评分依据相联系。}
-  \src{解释同时结合组间几何、样本响应与配对损失，结论针对当前表示和H/T分组。}
+
+  \point{配对恶化超过改善，说明此次擦除削弱了原输出的 H/T 排序能力。}
+
 \end{frame}
 
 % 正文 21
-\begin{frame}[t]{两批成果回答了不同层次的问题}
+\begin{frame}[t]{线性读取的优势，尚未转化为稳定的输出纠错}
   \small
-  \centering
-  \begin{tabular}{@{}p{4.3cm}p{8.9cm}@{}}
-    \toprule
-    问题 & 实验证据\\
-    \midrule
-    表示支持更好的读取？ & 直接探针超过原输出，AUROC约增加0.0360\\[4pt]
-    原模型对该方向有响应？ & 擦除响应与原坐标相关，并损害H/T排序\\[4pt]
-    统一增强能改善判断？ & 本轮加法没有形成稳定的净排序收益\\
-    \bottomrule
-  \end{tabular}
-  \par\raggedright
-  \par\bigskip
-  \begin{block}{研究结论}
-    表示支持更优读出，不意味着相关分量完全未被使用。\\[5pt]
-    原模型已有响应，也不意味着统一增强能够纠错。
+
+  \begin{block}{表示中有区分信号，而且能比原输出读得更好}
+    第24层直接探针的 H/T AUROC 比原输出高
+    \alert{\textbf{0.0360}}，
+    配对95\%区间为 $[0.0168,\,0.0552]$。
+    这为沿读取方向进一步操控表示提供了线索。
   \end{block}
-  \point{读取现有表示，与修改表示以改善最终输出，是不同的学习目标。}
-  \src{单个LoRA种子的探索性研究。H/T由真实标签与词面触发交叉定义，相关方向尚不能视为独立于词面的纯有害语义。}
+
+  \medskip
+  \begin{block}{沿读取方向擦除，原输出的 H/T 排序能力下降}
+    原坐标越正，擦除后降分总体越多；H 平均降分更多，
+    配对恶化超过改善，AUROC 净下降约
+    \alert{\textbf{0.00373}}。
+    说明该方向上的现有分量会影响原模型的评分与排序。
+  \end{block}
+
+  \medskip
+  \begin{block}{但沿同一方向统一增强，未形成稳定的纠错收益}
+    本轮选定的加法使 H 漏判与 T 误报的平均有害评分都上升，
+    配对改善与恶化基本抵消。
+    这次统一增强尚未将读取优势转化为稳定的输出收益。
+  \end{block}
+
+  \point{探针优化的是现有表示的外部读取；
+    将读取优势转化为纠错收益，还需面向干预后的原模型输出优化操控。}
 \end{frame}
 
 \section{参考文献}

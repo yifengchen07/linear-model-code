@@ -128,7 +128,8 @@
       \par\medskip
       \vspace{-0.40cm}
       H 的词面不明显有害但实际有害，T 的词面存在有害倾向但是实际表情包无害。
-      \point{H 漏判率 34.8\%，T 误判率 41.1\%。}
+      \point{H与T两类的错误率占了Qwen全部错误的55.5\% \\
+      在他们各自层内的错误率分别约为43\% 与35\% !}
     \end{column}
     \begin{column}{0.42\textwidth}
       \begin{block}{可能是什么原因}
@@ -955,15 +956,72 @@
     主要用于结果图制作，概念解释以及部分代码编写（已人工核对）
   \end{block}
 \end{frame}
-\begin{frame}
-  \frametitle{马氏距离纠偏公式证明}
-  % 设均值差$v=\mu_H-\mu_T$,则$\hat{J}=\hat{v}^T S_w^{-1} \hat{v}$
-  % 由多元统计的结论，$\hat{v} \perp S_w$，于是
-  % \begin{align}
-  %   \mathbb{E}(\hat{J} | \hat{v})&=\hat{v}^T\mathbb{E}(S_w^{-1})\hat{v} \\
-  %   &={\nu \over {\nu-d-1}}\hat{v}^T \Sigma^{-1} \hat{v}
 
-  % \end{align}
+\begin{frame}{附录B：词面得分与分层规则}
+  \small
+  \begin{block}{词面得分模型}
+    仅读取 OCR 文本，以字符 1--3 元组的 TF-IDF 为特征训练逻辑回归；
+    在训练集拟合，按验证集 AUROC 选择正则强度。
+  \end{block}
+
+  \begin{block}{阈值 \(\tau\)与分层错误率}
+    取验证集无害样本词面得分的第 88 百分位数作为阈值。
+  \end{block}
+
+  \begin{center}
+    \renewcommand{\arraystretch}{1.2}
+    \begin{tabular}{ccccc}
+    \toprule
+    层 & 样本数 & Qwen 平均错判数 & 占 Qwen 全部错误 & 层内错误率 \\
+    \midrule
+    H(词面不显有害) & 290   & 124.8 & 34.42\% & 43.03\% \\
+    T(词面触发无害) & 219   & 76.8  & 21.18\% & 35.07\% \\
+    e(词面明显有害) & 451   & 48.8  & 13.46\% & 10.82\% \\
+    n(无触发无害)   & 1,440 & 112.2 & 30.94\% & 7.79\%  \\
+    \bottomrule
+  \end{tabular}
+  \end{center}
+
+  \vspace{0.3em}
+  \footnotesize
+  注：有害样本得分高于 \(\tau\) 记为词面明显（e），否则为词面不显（H）；
+  无害样本按同一阈值分为词面触发（T）与无触发（n）。
+\end{frame}
+\begin{frame}[t]
+  \frametitle{附录C：马氏距离纠偏公式证明}
+  
+  \fontsize{10pt}{7pt}\selectfont
+  \begin{columns}
+    \begin{column}{0.48\textwidth}
+      设均值差 \(v=\mu_H-\mu_T\)，样本均值差
+\(\hat v=\bar X_H-\bar X_T\)，则
+\[
+\hat J=\hat v^{T}S_w^{-1}\hat v .
+\]
+由多元统计结论，\(\hat v\) 与 \(S_w\) 独立，于是
+\begin{align*}
+\mathbb{E}(\hat J\mid \hat v)
+&=\hat v^{T}\mathbb{E}(S_w^{-1})\hat v \\
+&=\frac{\nu}{\nu-d-1}\hat v^{T}\Sigma^{-1}\hat v .
+\end{align*}
+其中，$\nu=n_H+n_T-2$，$d$是降维后变量维度。接着由重期望公式与二次型的期望，对上式再取一次期望，样本间独立时得
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \begin{align*}
+\mathbb{E}(\widehat{v}^{\top}\Sigma^{-1}\widehat{v})
+&=\operatorname{tr}\left(\Sigma^{-1}\frac{\Sigma}{n_{\mathrm{eff}}}\right)
++v^{\top}\Sigma^{-1}v \\
+&=\frac{1}{n_{\mathrm{eff}}}\operatorname{tr}(\Sigma^{-1}\Sigma)+J \\
+&=\frac{1}{n_{\mathrm{eff}}}\operatorname{tr}(I_d)+J \\
+&=\boxed{J+\frac{d}{n_{\mathrm{eff}}}}.
+\end{align*}
+ 其中 \(\dfrac{1}{n_{\mathrm{eff}}}=\dfrac{1}{n_H}+\dfrac{1}{n_T}\)
+    \end{column}
+   
+  \end{columns}
+  \medskip
+  \centering
+代入左边结果即得纠偏公式
 \end{frame}
 
 \end{document}

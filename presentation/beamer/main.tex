@@ -948,44 +948,22 @@
 \appendix
 \section{补充材料}
 
-\begin{frame}[c]{附录：同层比较与预处理口径}
-  \small
-  \vspace*{0.36cm}
-  \centering
-  \begin{tabular}{@{}lrl@{}}
-    \toprule
-    设置 & H/T AUROC & 预处理拟合\\
-    \midrule
-    第一批，第28层、128维 & 0.697056 & 无标签dev+test\\
-    第一批，第24层、128维 & 0.695103 & 无标签dev+test\\
-    第二批，第24层、128维 & 0.695969 & dev H/T，CV折内重拟合\\
-    \bottomrule
-  \end{tabular}
-  \par\raggedright
-  \par\bigskip
-  三个数均已从原始隐状态重新拟合复现。控制为第24层后，第二批结果略高。
-  \par\medskip
-  第一批未使用test标签，但使用了test特征分布。两批拟合流程不同，不能要求数值完全一致。
-  \point{正式汇报中，重叠结果优先采用第二批。}
+\begin{frame}
+  \frametitle{附录A：可复现代码与AI使用情况}
+  完整代码请查阅\url{https://github.com/yifengchen07/linear-model-code}
+  \begin{block}{AI使用情况}
+    主要用于结果图制作，概念解释以及部分代码编写（已人工核对）
+  \end{block}
 \end{frame}
+\begin{frame}
+  \frametitle{马氏距离纠偏公式证明}
+  % 设均值差$v=\mu_H-\mu_T$,则$\hat{J}=\hat{v}^T S_w^{-1} \hat{v}$
+  % 由多元统计的结论，$\hat{v} \perp S_w$，于是
+  % \begin{align}
+  %   \mathbb{E}(\hat{J} | \hat{v})&=\hat{v}^T\mathbb{E}(S_w^{-1})\hat{v} \\
+  %   &={\nu \over {\nu-d-1}}\hat{v}^T \Sigma^{-1} \hat{v}
 
-\begin{frame}[c]{附录：统计口径与证据来源}
-  \small
-  \vspace*{0.42cm}
-  \begin{tabular}{@{}lp{9.4cm}@{}}
-    \toprule
-    证据 & 原始记录\\
-    \midrule
-    分布与控制实验 & QQ保存分位数，C2原notebook输出\\
-    广泛线性读出 & 第一批逐层结果，dev-only敏感性核验\\
-    固定操控 & 第24层逐样本输出，配对bootstrap区间\\
-    机制分析 & 原始L24隐状态、保存方向、逐样本擦除响应\\
-    \bottomrule
-  \end{tabular}
-  \par\medskip
-  11张图均对应已有实验。AUROC、配对计分与方向坐标已经复算；本次制图没有重新训练或运行大模型前向。
-  \par\medskip
-  4处留空需要真实样例或逐轮、逐样本记录。详细路径与核验值见随附的图表证据索引。
+  % \end{align}
 \end{frame}
 
 \end{document}

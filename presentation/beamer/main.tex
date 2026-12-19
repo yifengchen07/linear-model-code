@@ -47,11 +47,11 @@
 \AtEveryCite{\color{mcmPrimary}}
 \graphicspath{{plots/notebook_figures/}{figures/}}
 \pdfstringdefDisableCommands{\def\translate#1{#1}}
-\hypersetup{pdftitle={大模型中的线性结构},pdfauthor={线性模型课程研究小组}}
+\hypersetup{pdftitle={隐藏在大模型表征中的有害信息},pdfauthor={陈毅丰、岳雨晨、丁上、罗广森、王嘉悦、康登昱}}
 
-\title[大模型中的线性结构]{大模型中的线性结构}
-\subtitle{从线性可读到表示操控}
-\author[线性模型课程研究小组]{线性模型课程研究小组}
+\title[隐藏在大模型表征中的有害信息]{隐藏在大模型表征中的有害信息}
+\subtitle{中文梗图识别中的线性探测与表示操控}
+\author[陈毅丰、岳雨晨、丁上、罗广森、王嘉悦、康登昱]{陈毅丰17号小组}
 \institute{北京师范大学统计学院}
 \date{2026年12月}
 \titlegraphic{\includegraphics[height=1.3cm]{logos/bnu-logo.pdf}}
@@ -1024,4 +1024,66 @@
 代入左边结果即得纠偏公式
 \end{frame}
 
+\begin{frame}[t]{附录 D：第 8 层探针可能学习到了词面捷径}
+  \small
+
+  \textbf{跨组泛化检验}
+
+  仅使用 H/T 样本训练线性探针，固定评分函数，
+  在测试集的不同组别上评价 AUROC。
+
+  \medskip
+  \begin{center}
+    \begin{tabular}{lccc}
+      \toprule
+      评价组别 & 词面触发关系 & 第 8 层 & 第 24 层 \\
+      \midrule
+      H/T & 反向 & 0.6584 & 0.6960 \\
+      H/n & 均不触发 & 0.4992 & 0.8651 \\
+      e/T & 均触发 & 0.4951 & 0.8736 \\
+      e/n & 正向 & 0.3383 & 0.9541 \\
+      \midrule
+      全部样本 & 混合 & 0.4221 & 0.9041 \\
+      \bottomrule
+    \end{tabular}
+  \end{center}
+
+  \medskip
+  \textbf{为什么认为存在捷径？}
+
+  第 8 层探针在词面触发情况相同时几乎无法区分两类，
+  而当词面与真实标签的对应关系反转时，
+  AUROC 低于随机基线，表明其可能利用了反向词面捷径。
+
+  \medskip
+  \point{第 24 层具有更好的跨组泛化能力，
+  因此进一步选择深层表示进行线性操控。}
+
+  \src{LoRA seed42，PCA 128 维，使用全部 dev
+  重拟合的 H/T 直接探针。}
+\end{frame}
+\begin{frame}[t]{附录 E：第 24 层随机方向对照}
+  \small
+  沿探针方向和三条随机方向分别做加法与擦除。表中数值为测试集 H/T AUROC
+  相对原输出（0.659967）的变化，括号内为逐项 95\% 置信区间。
+  \begin{center}
+    \footnotesize
+    \renewcommand{\arraystretch}{1.13}
+    \begin{tabular}{@{}lccr@{}}
+      \toprule
+      方向 & 加法 $\Delta\mathrm{AUROC}$ & 擦除 $\Delta\mathrm{AUROC}$ & 平均擦除长度\\
+      \midrule
+      探针 & $+0.00019\;[-0.00146,0.00186]$ & $\mathbf{-0.00373}\;[-0.00598,-0.00157]$ & 9.95\\
+      随机 0 & $-0.00014\;[-0.00171,0.00142]$ & $-0.00018\;[-0.00184,0.00143]$ & 0.60\\
+      随机 1 & $+0.00014\;[-0.00150,0.00176]$ & $+0.00096\;[-0.00069,0.00265]$ & 0.49\\
+      随机 2 & $+0.00001\;[-0.00176,0.00180]$ & $+0.00024\;[-0.00128,0.00175]$ & 0.44\\
+      \bottomrule
+    \end{tabular}
+  \end{center}
+  \textbf{加法}\quad 四个方向的位移长度均为 2.844，AUROC 变化的置信区间均包含零。
+  \par\medskip
+  \textbf{擦除}\quad 仅探针方向的区间完全低于零，但其平均擦除长度约为随机方向的
+  17 至 23 倍。现有对照无法区分方向与扰动幅度对排序损失的影响。
+  \src{配对 bootstrap 10,000 次。区间比较各干预与原输出，未直接检验方向间的差异。}
+\end{frame}
 \end{document}

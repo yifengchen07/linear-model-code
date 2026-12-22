@@ -755,45 +755,7 @@
   未形成针对两类错误的差异化纠错。}
 \end{frame}
 
-\begin{frame}[t]{训练目标与干预后的纠错目标存在缺口}
-  \small
 
-  \begin{columns}[T,onlytextwidth]
-    \begin{column}{0.48\textwidth}
-      \begin{block}{原模型训练}
-        在正常前向产生的隐藏状态上，
-        学习输出正确标签。
-
-        \medskip
-        优化的是\textbf{正常状态下的预测效果}。
-      \end{block}
-    \end{column}
-
-    \begin{column}{0.48\textwidth}
-      \begin{block}{探针训练}
-        利用已有隐藏状态学习线性评分，
-        使 H 排在 T 前面。
-
-        \medskip
-        优化的是\textbf{已有状态的读取效果}。
-      \end{block}
-    \end{column}
-  \end{columns}
-
-  \medskip
-  \begin{block}{干预要求的是：修改状态后，原模型判断得到改善}
-    \[
-      h'=h+\alpha\sigma_u u
-      \quad\longrightarrow\quad
-      m(h')
-    \]
-    探针方向没有根据 \(m(h')\) 的纠错效果学习，
-    原模型也没有针对这种状态修改进行适应。
-  \end{block}
-
-  \point{干预后的纠错效果没有被直接优化，
-    因此读取优势未必转化为操控收益。}
-\end{frame}
 
 \section{擦除机制与研究结论}
 

@@ -164,7 +164,7 @@
     \toprule
     观察指标 & 衡量什么\\
     \midrule
-    马氏距离 $J$ & 两组均值相对于组内波动的分离\\
+    马氏距离平方 $J$ & 两组均值相对于组内波动的分离\\
     线性评分 AUROC & 沿某个方向把 H 排在 T 前面的能力\\
     \bottomrule
   \end{tabularx}
@@ -946,8 +946,10 @@
 \section{补充材料}
 
 \begin{frame}
-  \frametitle{附录A：可复现代码与AI使用情况}
+  \frametitle{附录A：可复现代码仓库与AI使用情况}
   完整代码请查阅\url{https://github.com/yifengchen07/linear-model-code}
+
+  可复现性与稳健性核验见\hyperlink{appendixG}{附录 G}
   \begin{block}{AI使用情况}
     主要用于结果图制作，概念解释以及部分代码编写（已人工核对）
   \end{block}
@@ -983,8 +985,49 @@
   注：有害样本得分高于 \(\tau\) 记为词面明显（e），否则为词面不显（H）；
   无害样本按同一阈值分为词面触发（T）与无触发（n）。
 \end{frame}
+
+\begin{frame}[t]{附录 C：最优线性 AUROC 与马氏距离平方的关系}
+\small
+设 $X_H\sim N(\mu_H,\Sigma)$，$X_T\sim N(\mu_T,\Sigma)$，
+二者独立，$\Sigma\succ0$，记 $\delta=\mu_H-\mu_T$。
+
+对于任意 $w\neq0$，由正态分布的性质，
+\[
+w^\top(X_H-X_T)
+\sim N\!\left(w^\top\delta,\,2w^\top\Sigma w\right).
+\]
+因此
+\[
+A(w)=\Pr(w^\top X_H>w^\top X_T)
+=\Phi\!\left(\frac{w^\top\delta}
+{\sqrt{2w^\top\Sigma w}}\right).
+\]
+
+由 Cauchy--Schwarz 不等式，
+\[
+(w^\top\delta)^2
+=\left[(\Sigma^{1/2}w)^\top
+(\Sigma^{-1/2}\delta)\right]^2
+\leq(w^\top\Sigma w)
+(\delta^\top\Sigma^{-1}\delta).
+\]
+当 $\delta\neq0$ 时，取 Fisher 判别方向
+$w^*=c\Sigma^{-1}\delta\ (c>0)$ 达到上界。
+
+
+记马氏距离平方 $J=\delta^\top\Sigma^{-1}\delta$，
+则由 $\Phi$ 的单调性，
+\[
+\boxed{
+A^*=\max_{w\neq0}A(w)
+=\Phi\!\left(\sqrt{J/2}\right).
+}
+\]
+
+\end{frame}
+
 \begin{frame}[t]
-  \frametitle{附录C：马氏距离纠偏公式证明}
+  \frametitle{附录D：马氏距离纠偏公式证明}
   
   \fontsize{10pt}{7pt}\selectfont
   \begin{columns}
@@ -1020,7 +1063,7 @@
 代入左边结果即得纠偏公式
 \end{frame}
 
-\begin{frame}[t]{附录 D：第 8 层探针可能学习到了词面捷径}
+\begin{frame}[t]{附录 E：第 8 层探针可能学习到了词面捷径}
   \small
 
   \textbf{跨组泛化检验}
@@ -1058,7 +1101,7 @@
   \src{LoRA seed42，PCA 128 维，使用全部 dev
   重拟合的 H/T 直接探针。}
 \end{frame}
-\begin{frame}[t]{附录 E：第 24 层随机方向对照}
+\begin{frame}[t]{附录 F：第 24 层随机方向对照}
   \small
   沿探针方向和三条随机方向分别做加法与擦除。表中数值为测试集 H/T AUROC
   相对原输出（0.659967）的变化，括号内为逐项 95\% 置信区间。
@@ -1081,5 +1124,56 @@
   \textbf{擦除}\quad 仅探针方向的区间完全低于零，但其平均擦除长度约为随机方向的
   17 至 23 倍。现有对照无法区分方向与扰动幅度对排序损失的影响。
   \src{配对 bootstrap 10,000 次。区间比较各干预与原输出，未直接检验方向间的差异。}
+\end{frame}
+
+\begin{frame}[label=appendixG]{附录 G：跨种子结论稳健性与可复现展示}
+
+  \small
+为考察线性读取结论是否依赖特定微调种子，
+在五个 LoRA 微调模型的七个隐藏层上重复训练 H/T 直接探针。
+
+\vspace{0.4em}
+
+\begin{columns}[T,onlytextwidth]
+
+\begin{column}{0.56\textwidth}
+    \centering
+    \includegraphics[width=\linewidth]{figures/F_heatmap.pdf}
+\end{column}
+
+\begin{column}{0.42\textwidth}
+
+    \begin{block}{实验设置}
+        \fontsize{7pt}{7pt}\selectfont
+        \begin{itemize}
+            \item 5 个微调种子，7 个隐藏层；
+            \item PCA 降至 128 维；
+            \item dev 五折交叉验证选择正则化参数；
+            \item 在相同的 test 集上评价。
+        \end{itemize}
+    \end{block}
+
+    \begin{block}{复核结果}
+        \fontsize{7pt}{7pt}\selectfont
+        \centering
+        \begin{tabular}{lc}
+            \toprule
+            指标 & 结果 \\
+            \midrule
+            AUROC 范围 & 0.624--0.700 \\
+            最低调整后下界 & 0.550 \\
+            下界高于 $0.5$ & 35/35 \\
+            \bottomrule
+        \end{tabular}
+    \end{block}
+
+\end{column}
+\end{columns}
+
+\point{五个微调种子的七个隐藏层均支持 H/T 线性读取，
+该结论在不同微调种子下保持一致。}
+
+\src{基于 DeLong 方差估计，对 35 项比较进行 Bonferroni 校正，
+构造近似 95\% 单侧同时置信下界。}
 \end{frame}
 \end{document}

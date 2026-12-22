@@ -1,0 +1,32 @@
+\begin{frame}[t]{为什么统一加法未必能纠正错序？}
+  \small
+  探针训练优化已有表示的分类效果，未直接优化干预后原模型的 H/T 排序。
+
+  \begin{block}{沿探针方向移动，原模型的评分如何变化？}
+    记后续网络的有害评分为 \(m_i(h_i)\)。沿单位方向 \(u\) 微移 \(t\)，由一阶 Taylor 展开得
+    \[
+      \Delta m_i(t)=m_i(h_i+t u)-m_i(h_i)
+      \approx t\,s_i,\qquad s_i=\nabla m_i(h_i)^\top u .
+    \]
+    \(s_i\) 表示样本 \(i\) 的评分对该方向的局部敏感度。
+  \end{block}
+  \medskip
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.48\textwidth}
+      \textbf{加法：每个样本的位移相同}
+      \[
+        \Delta(m_H-m_T)\approx\alpha\sigma_u(s_H-s_T).
+      \]
+      若两者敏感度接近，评分差变化就小，原有错序可能保留。
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \textbf{擦除：位移取决于原坐标}
+      \[
+        \Delta m_i\approx -q_i s_i .
+      \]
+      若敏感度近似相同且为正，原坐标越大，擦除后降分越多。
+    \end{column}
+  \end{columns}
+  \medskip
+  \src{局部近似，未直接测量方向导数。擦除位移较大时，高阶项可能不可忽略。}
+\end{frame}

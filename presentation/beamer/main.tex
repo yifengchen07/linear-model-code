@@ -388,7 +388,7 @@
         \toprule
         直接探针 AUROC & 近似调整后单侧下界 \\
         \midrule
-        0.610至0.697 & 28项中最低为0.533 \\
+        0.615至0.696 & 28项中最低为0.538 \\
         \bottomrule
       \end{tabular}
     \end{column}
@@ -724,7 +724,7 @@
       \includegraphics[width=\linewidth,height=0.64\textheight,keepaspectratio]{07_add_pairs.pdf}
     \end{column}
   \end{columns}
-  \point{存在输出响应，却没有稳定的净排序收益。}
+  \point{存在输出响应，加法为什么没有收益？配对改善与恶化基本抵消。}
 \footerNote{%
   \parbox[t]{\linewidth}{\raggedright
 左表统计干预前后 H/T 配对的排序变化情况，
@@ -735,7 +735,7 @@
 \end{frame}
 
 % 正文 16
-\begin{frame}[t]{原错误样本的响应没有形成针对性纠错}
+\begin{frame}[t]{为什么改善恶化基本抵消}
   \small
   有害评分 $m=\operatorname{logit}(\text{有害})-\operatorname{logit}(\text{无害})$，越大越偏向有害。
   \par\medskip
@@ -852,10 +852,11 @@
     \end{column}
   \end{columns}
 
-  \footerNote{全test共2400条。
-    横轴为擦除前的方向坐标，纵轴为擦除后的评分变化；
-    线性拟合斜率约为$-0.0161$。}
-\end{frame}
+  \footerNote{\parbox{\linewidth}{
+  测试集共2400条。横轴为擦除前的方向坐标，纵轴为擦除后的评分变化，线性拟合斜率约为$-0.0161$。\\
+  控制组间均值差异后，负相关关系仍然存在，详见\hyperlink{appendixH}{附录 H}。
+}}
+  \end{frame}
 
 
 \begin{frame}[t]{不均匀降分进一步造成 H/T 排序净损失}
@@ -882,34 +883,83 @@
 
 \end{frame}
 
+\begin{frame}[t]{加法与擦除的统一解释：一阶 Taylor 展开}
+  \fontsize{9pt}{8pt}\selectfont
+  记后续网络的有害评分为 $m_i(h_i)$，
+  沿单位探针方向 $u$ 移动 $t_i$，由一阶 Taylor 展开，
+  \[
+    \Delta m_i
+    =m_i(h_i+t_i u)-m_i(h_i)
+    \approx
+    \underbrace{t_i}_{\text{有向位移}}
+    \cdot
+    \underbrace{\nabla m_i(h_i)^\top u}_{\text{方向敏感度 }s_i}.
+  \]
+  \begin{columns}[T]
+    \begin{column}{0.48\textwidth}
+      \begin{block}{从加法响应推测方向敏感度}
+    加法对所有样本施加相同位移，
+    \begin{align*}
+      &\Delta m_i\approx\alpha\sigma_u s_i \\
+      &\overline{\Delta m}_H=+0.0414,\quad
+      \overline{\Delta m}_T=+0.0365.
+    \end{align*}
+      
+
+    两组平均评分均上升且涨幅接近，
+    提示 H、T 的平均方向敏感度可能均为正且较为接近。
+  \end{block}
+
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \begin{block}{利用原坐标差异解释擦除响应}
+    擦除时，位移由样本原有的方向坐标决定，
+    \[
+      \Delta m_i\approx-q_i s_i,
+      \qquad
+      \bar q_H=7.398,\quad \bar q_T=0.511.
+    \]
+    若方向敏感度近似为同一正常数，
+    H 原有的正向分量更大，擦除后自然降分更多。
+  \end{block}
+    \end{column}
+  \end{columns}
+  
+  
+
+  \point{两种干预的响应差异，可能主要来自位移方式的不同。}
+
+\end{frame}
+
 % 正文 21
-\begin{frame}[t]{线性读取的优势，尚未转化为稳定的输出纠错}
-  \small
+\begin{frame}[t]{研究结论与展望}
+  \fontsize{9pt}{8pt}\selectfont
 
-  \begin{block}{表示中有区分信号，而且能比原输出读得更好}
-    第24层直接探针的 H/T AUROC 比原输出高
+  \begin{block}{一、隐藏表示中存在可供线性读取的有害信息}
+    28 种表示设置下，直接探针的 AUROC 
+    经多重比较调整后的单侧下界均高于 0.5。
+    第24层操控实验所用直接探针较原模型输出提升
     \alert{\textbf{0.0360}}，
-    配对95\%区间为 $[0.0168,\,0.0552]$。
-    这为沿读取方向进一步操控表示提供了线索。
+    配对95\%置信区间为 $[0.0168,\,0.0552]$。
   \end{block}
 
-  \medskip
-  \begin{block}{沿读取方向擦除，原输出的 H/T 排序能力下降}
-    原坐标越正，擦除后降分总体越多；H 平均降分更多，
-    配对恶化超过改善，AUROC 净下降约
-    \alert{\textbf{0.00373}}。
-    说明该方向上的现有分量会影响原模型的评分与排序。
+  
+  \begin{block}{二、能够读取信息，并不意味着增加该方向就能改善排序}
+    两类样本沿着探针方向去移动一个微小单位时，最终响应的变化率$s_i$很可能没有较大差异，
+    而造成差异的可能是移动的距离。因此形成了加法操作和擦除操作不对称的结果。
+    而$s_i$没有较大差异的原因很可能是因为训练目标的差异,探针训练只要求 H 和 T 在该方向上的坐标具有区分能力，并没有要求原模型对这个方向具有差异化的敏感度。
   \end{block}
-
-  \medskip
-  \begin{block}{但沿同一方向统一增强，未形成稳定的纠错收益}
-    本轮选定的加法使 H 漏判与 T 误报的平均有害评分都上升，
-    配对改善与恶化基本抵消。
-    这次统一增强尚未将读取优势转化为稳定的输出收益。
-  \end{block}
-
-  \point{探针优化的是现有表示的外部读取；
-    将读取优势转化为纠错收益，还需面向干预后的原模型输出优化操控。}
+ \begin{block}{三、研究展望：以方向敏感度差异为优化目标}
+  未来可将 H 与 T 的方向敏感度差异纳入训练目标，
+  使正向干预更有利于 H 而非 T。
+  具体可从两个方面展开：
+  \begin{itemize}
+    \item 固定原模型参数，优化干预方向 $u$；
+    \item 固定干预方向，调整后续网络参数 $\theta$。
+  \end{itemize}
+  理想情况下，使 H 与 T 的方向敏感度分别为正、负，
+  从而实现差异化纠错。
+\end{block}
 \end{frame}
 
 \section{参考文献}
@@ -1175,5 +1225,116 @@ A^*=\max_{w\neq0}A(w)
 
 \src{基于 DeLong 方差估计，对 35 项比较进行 Bonferroni 校正，
 构造近似 95\% 单侧同时置信下界。}
+\end{frame}
+
+\begin{frame}[t,label=appendixH]{附录 H：负相关是否仅来自组间差异？}
+
+\fontsize{10pt}{8pt}\selectfont
+不同类别的样本具有不同的平均方向坐标与平均擦除响应。
+因此，合并回归中的负相关可能部分来自组间均值差异。
+
+\begin{columns}
+  \begin{column}{0.48\textwidth}
+    \begin{block}{控制组别的线性回归}
+允许四个组别具有不同的截距，建立模型
+\[
+\Delta m_i=\alpha_{g(i)}+\beta q_i+\varepsilon_i,
+\qquad g(i)\in\{H,T,e,n\}.
+\]
+其中 $q_i$ 为擦除前的方向坐标，
+$\Delta m_i$ 为擦除后的有害评分变化。
+\end{block}
+  \end{column}
+  \begin{column}{0.48\textwidth}
+    \begin{block}{利用 Frisch--Waugh--Lovell 定理}
+记 $G$ 为组别指示矩阵，$M_G=I-P_G$，则
+\[
+\hat\beta
+=\frac{q^\top M_G\Delta m}{q^\top M_Gq}
+=\frac{
+\sum_i(q_i-\bar q_{g(i)})
+(\Delta m_i-\overline{\Delta m}_{g(i)})
+}{
+\sum_i(q_i-\bar q_{g(i)})^2
+}.
+\]
+将方向坐标与评分变化分别进行组内中心化，
+再对残差进行无截距回归。
+\end{block}
+  \end{column}
+\end{columns}
+
+
+
+
+\point{消除组间均值差异后，考察同一类别内部的坐标与响应关系。}
+
+\end{frame}
+
+\begin{frame}[t]{附录 H：控制组别后负相关仍然存在}
+
+\small
+
+\begin{columns}[T,onlytextwidth]
+
+\begin{column}{0.53\textwidth}
+
+\begin{block}{控制组别前后的比较}
+\centering
+\footnotesize
+\begin{tabular}{lcc}
+\toprule
+回归模型 & 斜率 & $R^2$ / 偏$R^2$\\
+\midrule
+合并回归 & $-0.01607$ & 0.807\\
+控制四组 & $-0.01551$ & 0.649\\
+仅 H/T，控制组别 & $-0.01538$ & 0.750\\
+\bottomrule
+\end{tabular}
+\end{block}
+
+\vspace{0.5em}
+
+控制组别后，回归斜率变化较小。
+在 H/T 样本中，方向坐标仍能解释约
+\textbf{75.0\%} 的组内评分变化方差。
+
+\end{column}
+
+\begin{column}{0.44\textwidth}
+
+\begin{block}{各组分别拟合}
+\centering
+\footnotesize
+\begin{tabular}{lrrr}
+\toprule
+组别 & 样本量 & 斜率 & $R^2$\\
+\midrule
+H & 290 & $-0.01598$ & 0.783\\
+T & 219 & $-0.01436$ & 0.695\\
+e & 451 & $-0.01979$ & 0.680\\
+n & 1440 & $-0.01399$ & 0.596\\
+\bottomrule
+\end{tabular}
+\end{block}
+
+\vspace{0.5em}
+
+允许不同组别具有不同斜率时，
+四组内部的斜率估计均为负。
+
+\end{column}
+
+\end{columns}
+
+\vspace{1em}
+
+\point{原始方向坐标与擦除响应的负相关，
+不能仅由不同类别之间的均值差异解释。}
+
+\src{第24层，test 共2400条。
+偏$R^2$为加入方向坐标后，相对于仅含组别的模型，
+残差平方和减少的比例。}
+
 \end{frame}
 \end{document}
